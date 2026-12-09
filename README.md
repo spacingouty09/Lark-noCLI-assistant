@@ -18,6 +18,18 @@ Downloads are saved in a new folder under `~/Documents/Codex/Lark Downloads`.
 
 For the workspace reviewer, see the [app setup and permission guide](docs/lark-admin-setup.md). For connection tests and common errors, see [troubleshooting](docs/troubleshooting.md).
 
+## Platform compatibility
+
+The internal Lark app and its approved permissions can be reused across operating systems. The local connector requires Node.js 20 or later.
+
+| Platform | Test status and setup |
+| --- | --- |
+| macOS | The documented setup targets macOS. Loading the connector and listing its MCP tools have been tested locally. The sign-in launcher uses zsh and stores the app secret in macOS Keychain. |
+| Windows | **Untested.** The supplied `.command` launcher uses zsh. Native Windows setup needs an equivalent sign-in flow, such as a PowerShell launcher. The connector’s credential library supports Windows Credential Vault. |
+| Linux | **Untested.** The launcher may work with zsh and a running Secret Service keyring accessible to your user session. The credential library uses `libsecret` and may also need its development package during installation. |
+
+Windows and Linux compatibility reports are welcome. If you run into a problem, include your OS version, Node.js version, MCP client, the step that failed, and the error message with credentials and private workspace details removed. [Open a GitHub issue](https://github.com/spacingouty09/Lark-noCLI-assistant/issues/new)
+
 ## Set up the Lark app
 
 1. Create or select an internal app in the [Lark Developer Console](https://open.larksuite.com/app).
