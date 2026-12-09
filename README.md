@@ -1,6 +1,20 @@
 # Lark noCLI assistant
 
-Connect Codex or Claude directly to the international Lark Open Platform through your own internal Lark app. The connector works without installing or requesting access to Lark CLI. The connector runs on macOS and calls Lark with the signed-in user's permissions. It supports searching and reading messages, searching documents, browsing Drive and Wiki, downloading files and exports, and creating or editing Docs and Wiki pages. Downloads are saved in a new directory under `~/Documents/Codex/Lark Downloads`.
+If your company hasn’t approved Lark CLI for your account, you can still connect Codex or Claude to Lark on macOS through an **internal Lark app**. Your Lark admin reviews the app and its requested permissions separately. Once the app is approved for you, sign in with your Lark account. The connector then calls the Lark API directly, without installing Lark CLI or requesting CLI access.
+
+## What you can access
+
+Each operation requires both an approved app permission and access to the item in your own Lark account.
+
+| Lark content | What you can do from Codex or Claude |
+| --- | --- |
+| Group chats, direct messages, and threads | Search messages by keyword, read individual messages, and retrieve conversation or thread history. Chat access is read-only. |
+| Docs | Search and read documents. Where you have edit rights, create Docs, add content, and update existing text blocks. |
+| Wiki spaces and pages | Browse spaces and child pages, create pages, and read or edit pages backed by Docs. |
+| Drive folders and files | List folder contents, find files, and download files you have permission to download. |
+| Sheets, Base tables, and Slides | Request and download exports in the formats Lark supports for each item. |
+
+Downloads are saved in a new folder under `~/Documents/Codex/Lark Downloads`.
 
 For the workspace reviewer, see the [app setup and permission guide](docs/lark-admin-setup.md). For connection tests and common errors, see [troubleshooting](docs/troubleshooting.md).
 
