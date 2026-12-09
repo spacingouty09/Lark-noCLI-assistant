@@ -1,0 +1,27 @@
+{
+  "scopes": {
+    "tenant": [],
+    "user": [
+      "docs:document.content:read",
+      "docs:document:export",
+      "docx:document:create",
+      "docx:document:readonly",
+      "docx:document:write_only",
+      "drive:drive.metadata:readonly",
+      "drive:file:download",
+      "im:chat:read",
+      "im:message.group_msg:get_as_user",
+      "im:message.p2p_msg:get_as_user",
+      "im:message.reactions:read",
+      "im:message:readonly",
+      "search:docs:read",
+      "search:message",
+      "space:document:retrieve",
+      "wiki:node:create",
+      "wiki:node:read",
+      "wiki:node:retrieve",
+      "wiki:space:read",
+      "wiki:space:retrieve"
+    ]
+  }
+}
