@@ -1,5 +1,5 @@
 {
-  "name": "lark-codex-claude-mcp",
+  "name": "lark-nocli-assistant",
   "version": "0.1.0",
   "private": true,
   "description": "A user-authorized Lark MCP connector for Codex and Claude on macOS.",

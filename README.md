@@ -1,6 +1,6 @@
-# Lark MCP for Codex and Claude
+# Lark noCLI assistant
 
-Connect Codex or Claude to the international Lark Open Platform through your own internal Lark app. The connector runs on macOS and calls Lark with the signed-in user's permissions. It supports searching and reading messages, searching documents, browsing Drive and Wiki, downloading files and exports, and creating or editing Docs and Wiki pages. Downloads are saved in a new directory under `~/Documents/Codex/Lark Downloads`.
+Connect Codex or Claude directly to the international Lark Open Platform through your own internal Lark app. The connector works without installing or requesting access to Lark CLI. The connector runs on macOS and calls Lark with the signed-in user's permissions. It supports searching and reading messages, searching documents, browsing Drive and Wiki, downloading files and exports, and creating or editing Docs and Wiki pages. Downloads are saved in a new directory under `~/Documents/Codex/Lark Downloads`.
 
 For the workspace reviewer, see the [app setup and permission guide](docs/lark-admin-setup.md). For connection tests and common errors, see [troubleshooting](docs/troubleshooting.md).
 
@@ -16,8 +16,8 @@ For the workspace reviewer, see the [app setup and permission guide](docs/lark-a
 Install Node.js 20 or later. In Terminal, run the following commands. Keep the checkout at a stable path so your clients can launch it.
 
 ```sh
-git clone https://github.com/spacingouty09/lark-codex-claude-mcp.git
-cd lark-codex-claude-mcp
+git clone https://github.com/spacingouty09/Lark-noCLI-assistant.git
+cd Lark-noCLI-assistant
 npm ci
 ./"Connect Lark.command"
 ```
@@ -33,7 +33,7 @@ Use the absolute paths to your Node executable (`command -v node`) and this chec
 ```toml
 [mcp_servers.lark]
 command = "/absolute/path/to/node"
-args = ["/absolute/path/to/lark-codex-claude-mcp/lark-app.cjs"]
+args = ["/absolute/path/to/Lark-noCLI-assistant/lark-app.cjs"]
 
 [mcp_servers.lark.env]
 LARK_APP_ID = "cli_YOURAPPID"
@@ -46,7 +46,7 @@ LARK_APP_ID = "cli_YOURAPPID"
   "mcpServers": {
     "lark": {
       "command": "/absolute/path/to/node",
-      "args": ["/absolute/path/to/lark-codex-claude-mcp/lark-app.cjs"],
+      "args": ["/absolute/path/to/Lark-noCLI-assistant/lark-app.cjs"],
       "env": { "LARK_APP_ID": "cli_YOURAPPID" }
     }
   }
