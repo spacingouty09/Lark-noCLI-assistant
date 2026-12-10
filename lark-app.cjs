@@ -84,11 +84,19 @@ async function main() {
   process.chdir(install);
   process.env.APP_SECRET = secret;
   delete process.env.USER_ACCESS_TOKEN;
+  let requested;
+  if (process.env.LARK_SCOPE_FILE) {
+    const { readProfile, isolateProfile } = require('./permissions/profile.cjs');
+    requested = readProfile(process.env.LARK_SCOPE_FILE);
+    const { AUTH_CONFIG } = require(path.join(pkg, 'auth/config'));
+    isolateProfile(AUTH_CONFIG, app, requested);
+  } else {
+    requested = ['offline_access', ...require('./lark_user_scopes.json').scopes.user];
+  }
   registerAppTools();
-  const requested = JSON.parse(fs.readFileSync(path.join(install, 'lark_user_scopes.json'), 'utf8')).scopes.user;
   process.argv = [process.execPath, path.join(pkg, 'cli.js'), mode, '-a', app,
     '-d', 'https://open.larksuite.com', '--host', 'localhost', '--port', '16387',
-    '--scope', ['offline_access', ...requested].join(' ')];
+    '--scope', requested.join(' ')];
   if (mode === 'mcp') process.argv.push('--oauth', '--token-mode', 'user_access_token', '-l', 'en', '-t', tools.join(','));
   require(path.join(pkg, 'cli.js'));
 }
