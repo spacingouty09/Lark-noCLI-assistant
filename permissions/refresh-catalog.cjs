@@ -1,4 +1,4 @@
-// Regenerate the offline picker from the public directory used by Lark's docs.
+// Refresh the scope validation catalog from the public directory used by Lark's docs.
 'use strict';
 const fs = require('node:fs/promises');
 const path = require('node:path');
