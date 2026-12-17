@@ -19,10 +19,15 @@ const tools = [
   'im.user.message', 'search.v2.message.create', 'drive.v1.exportTask.create',
   'drive.v1.exportTask.get',
 ];
-function registerAppTools() {
+function registerAppTools(requested) {
   const sdk = local('@larksuiteoapi/node-sdk');
   const { z } = local('zod');
   const { AllTools } = require(path.join(pkg, 'mcp-tool/tools'));
+  if (requested.includes('drive:file:upload') && !/^(1|true|yes|on)$/i.test(process.env.LARK_READONLY || '')) {
+    const upload = require('./lib/drive-upload.cjs').makeUploadTool(sdk, z);
+    AllTools.push(upload);
+    tools.push(upload.name);
+  }
   const reads = [
     { name: 'im.user.history', description: 'Read a page of visible messages in a chat or thread.',
       schema: { container_id: z.string().min(1), container_id_type: z.enum(['chat', 'thread']),
@@ -93,7 +98,7 @@ async function main() {
   } else {
     requested = ['offline_access', ...require('./lark_user_scopes.json').scopes.user];
   }
-  registerAppTools();
+  registerAppTools(requested);
   process.argv = [process.execPath, path.join(pkg, 'cli.js'), mode, '-a', app,
     '-d', 'https://open.larksuite.com', '--host', 'localhost', '--port', '16387',
     '--scope', requested.join(' ')];
