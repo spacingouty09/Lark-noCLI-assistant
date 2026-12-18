@@ -88,3 +88,15 @@ test('rejects invalid input and missing user credentials before making requests'
   }
   assert.equal(calls.length, 0);
 });
+
+test('media uploads require a destination except for import staging and use the media endpoint', async () => {
+  const media = makeUploadTool(sdk, z, true);
+  const upload = args => media.customHandler(client, { file_path: small, ...args }, { userAccessToken: 'user-test' });
+  assert.ok((await upload({ parent_type: 'docx_image' })).isError);
+  await upload({ parent_type: 'docx_file', parent_node: 'block123' });
+  assert.equal(calls[0].url, '/open-apis/drive/v1/medias/upload_all');
+  assert.equal(calls[0].fields.parent_node, 'block123');
+  assert.deepEqual(calls[0].bytes, bytes);
+  await upload({ parent_type: 'ccm_import_open', extra: '{"obj_type":"docx"}' });
+  assert.equal(calls[1].fields.extra, '{"obj_type":"docx"}');
+});

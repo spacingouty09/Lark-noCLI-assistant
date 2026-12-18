@@ -1,10 +1,16 @@
 {
   "name": "lark-nocli-assistant",
-  "version": "1.0.2",
+  "version": "1.0.4",
   "private": true,
   "description": "A user-authorized Lark MCP connector for Codex and Claude on macOS.",
   "engines": {
     "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test",
+    "check:scopes": "node lark-app.cjs check-scopes",
+    "check": "node --test test/upstream.test.cjs",
+    "refresh-catalog": "node permissions/refresh-catalog.cjs"
   },
   "dependencies": {
     "@larksuiteoapi/lark-mcp": "0.5.1",

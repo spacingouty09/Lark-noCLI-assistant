@@ -3,3 +3,7 @@ node_modules/
 .env.*
 .DS_Store
 *.log
+
+# Private installation settings and rollback copies
+installation.json
+backup-pre104-*/

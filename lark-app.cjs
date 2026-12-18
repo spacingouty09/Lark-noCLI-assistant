@@ -1,90 +1,184 @@
 'use strict';
 
 const fs = require('node:fs');
-const os = require('node:os');
 const path = require('node:path');
+const util = require('node:util');
 const { createRequire } = require('node:module');
 const { pipeline } = require('node:stream/promises');
+const { readSettings } = require('./lib/settings.cjs');
+const { errorResult, repeatParams, safeFilename } = require('./lib/tool-helpers.cjs');
+
 const install = __dirname;
 const local = createRequire(path.join(install, 'package.json'));
 const pkg = path.join(install, 'node_modules/@larksuiteoapi/lark-mcp/dist');
-const app = process.env.LARK_APP_ID;
-const service = 'Lark MCP for Codex and Claude';
-const tools = [
-  'docx.builtin.search', 'drive.v1.file.list', 'docx.v1.document.get',
-  'docx.v1.document.rawContent', 'docx.v1.document.create', 'docx.v1.documentBlock.list',
-  'docx.v1.documentBlock.patch', 'docx.v1.documentBlockChildren.create',
-  'wiki.v2.space.list', 'wiki.v2.space.getNode', 'wiki.v2.spaceNode.list',
-  'wiki.v2.spaceNode.create', 'im.v1.chat.list', 'im.v1.chat.get', 'im.user.history',
-  'im.user.message', 'search.v2.message.create', 'drive.v1.exportTask.create',
-  'drive.v1.exportTask.get',
-];
-function registerAppTools(requested) {
-  const sdk = local('@larksuiteoapi/node-sdk');
-  const { z } = local('zod');
-  const { AllTools } = require(path.join(pkg, 'mcp-tool/tools'));
-  if (requested.includes('drive:file:upload') && !/^(1|true|yes|on)$/i.test(process.env.LARK_READONLY || '')) {
-    const upload = require('./lib/drive-upload.cjs').makeUploadTool(sdk, z);
-    AllTools.push(upload);
-    tools.push(upload.name);
-  }
+const { releaseTools } = require('./lib/release-tools.cjs');
+const baselineReads = {
+  'space:document:retrieve': ['drive.v1.file.list'],
+  'docx:document:readonly': ['docx.v1.document.get', 'docx.v1.document.rawContent', 'docx.v1.documentBlock.list'],
+  'wiki:space:retrieve': ['wiki.v2.space.list'],
+  'wiki:node:read': ['wiki.v2.space.getNode'],
+  'wiki:node:retrieve': ['wiki.v2.spaceNode.list'],
+  'im:chat:read': ['im.v1.chat.list', 'im.v1.chat.get'],
+  'search:message': ['search.v2.message.create'],
+  'docs:document:export': ['drive.v1.exportTask.create', 'drive.v1.exportTask.get'],
+};
+const baselineWrites = {
+  'docx:document:create': ['docx.v1.document.create'],
+  'docx:document:write_only': ['docx.v1.documentBlock.patch', 'docx.v1.documentBlockChildren.create'],
+  'wiki:node:create': ['wiki.v2.spaceNode.create'],
+  'space:folder:create': ['drive.v1.file.createFolder'],
+};
+const readTools = Object.values(baselineReads).flat();
+const writeTools = Object.values(baselineWrites).flat();
+const customReadScopes = {
+  'im.user.history': 'im:message:readonly',
+  'im.user.message': 'im:message:readonly',
+  'drive.v1.file.download': 'drive:file:download',
+  'drive.v1.exportTask.download': 'docs:document:export',
+};
+
+function buildAppTools({ sdk, z, downloadDir }) {
+  const messageId = z.string().regex(/^om_[A-Za-z0-9_-]+$/);
+  const seconds = z.string().regex(/^\d{1,11}$/);
   const reads = [
-    { name: 'im.user.history', description: 'Read a page of visible messages in a chat or thread.',
-      schema: { container_id: z.string().min(1), container_id_type: z.enum(['chat', 'thread']),
-        page_size: z.number().int().min(1).max(50).optional(), page_token: z.string().optional() },
-      url: '/open-apis/im/v1/messages' },
-    { name: 'im.user.message', description: 'Read a visible message by its message ID.',
-      schema: { message_ids: z.string().regex(/^om_[A-Za-z0-9_-]+$/) },
-      url: '/open-apis/im/v1/messages/mget' },
+    {
+      name: 'im.user.history',
+      description: 'Read a page of visible messages in a chat or thread. Set sort_type to ByCreateTimeDesc ' +
+        'for the newest messages first. start_time and end_time (Unix seconds) filter chats, not threads.',
+      schema: {
+        container_id: z.string().min(1),
+        container_id_type: z.enum(['chat', 'thread']),
+        sort_type: z.enum(['ByCreateTimeAsc', 'ByCreateTimeDesc']).optional()
+          .describe('Message order. Default ByCreateTimeAsc (oldest first).'),
+        start_time: seconds.optional().describe('Earliest message time in Unix seconds. Chats only.'),
+        end_time: seconds.optional().describe('Latest message time in Unix seconds. Chats only.'),
+        page_size: z.number().int().min(1).max(50).optional(),
+        page_token: z.string().optional(),
+      },
+      url: '/open-apis/im/v1/messages',
+    },
+    {
+      name: 'im.user.message',
+      description: 'Read up to 50 visible messages by message ID.',
+      schema: { message_ids: z.union([messageId, z.array(messageId).min(1).max(50)]) },
+      url: '/open-apis/im/v1/messages/mget',
+    },
   ];
-  for (const { name, description, schema, url } of reads) {
-    AllTools.push({
-      name, project: 'im', accessTokens: ['user'], description, schema,
-      customHandler: async (client, params, { userAccessToken }) => {
-        const response = await client.request({ method: 'GET', url, params }, sdk.withUserAccessToken(userAccessToken));
-        return { isError: Boolean(response.code), content: [{ type: 'text', text: JSON.stringify(response) }] };
+  const tools = reads.map(({ name, description, schema, url }) => ({
+    name, project: 'im', accessTokens: ['user'], description, schema,
+    customHandler: async (client, args, { userAccessToken } = {}) => {
+      const { useUAT, ...params } = args || {};
+      try {
+        const response = await client.request(
+          { method: 'GET', url, params, paramsSerializer: repeatParams },
+          sdk.withUserAccessToken(userAccessToken));
+        return { isError: Boolean(response?.code), content: [{ type: 'text', text: JSON.stringify(response) }] };
+      } catch (error) {
+        return errorResult(error);
+      }
+    },
+  }));
+  for (const kind of ['file', 'exportTask']) {
+    tools.push({
+      name: 'drive.v1.' + kind + '.download', project: 'drive', accessTokens: ['user'],
+      description: kind === 'file'
+        ? 'Download a Lark Drive file to a new private folder on this computer. Returns the saved path.'
+        : 'Download a finished Lark export (file_token from drive.v1.exportTask.get) to a new private folder on this computer. Returns the saved path.',
+      schema: { token: z.string().regex(/^[A-Za-z0-9_-]+$/), filename: z.string().min(1).max(150).optional() },
+      customHandler: async (client, args, { userAccessToken } = {}) => {
+        let stream;
+        let dir;
+        try {
+          const response = await client.drive.v1[kind].download(
+            { path: { file_token: args.token } }, sdk.withUserAccessToken(userAccessToken));
+          stream = response.getReadableStream();
+          await fs.promises.mkdir(downloadDir, { recursive: true, mode: 0o700 });
+          dir = await fs.promises.mkdtemp(path.join(downloadDir, 'file-'));
+          const target = path.join(dir, safeFilename(args.filename));
+          await pipeline(stream, fs.createWriteStream(target, { flags: 'wx', mode: 0o600 }));
+          return { content: [{ type: 'text', text: target }] };
+        } catch (error) {
+          stream?.destroy();
+          if (dir) await fs.promises.rm(dir, { recursive: true, force: true });
+          return errorResult(error);
+        }
       },
     });
   }
-  for (const kind of ['file', 'exportTask']) {
-    const name = 'drive.v1.' + kind + '.download';
-    tools.push(name);
-    AllTools.push({
-      name, project: 'drive', accessTokens: ['user'],
-      description: 'Download a Lark ' + kind + ' to a new private directory on this Mac.',
-      schema: { token: z.string().regex(/^[A-Za-z0-9_-]+$/), filename: z.string().min(1).max(150).optional() },
-      customHandler: async (client, args, { userAccessToken }) => {
-        const response = await client.drive.v1[kind].download({ path: { file_token: args.token } }, sdk.withUserAccessToken(userAccessToken));
-        const base = path.join(os.homedir(), 'Documents/Codex/Lark Downloads');
-        await fs.promises.mkdir(base, { recursive: true, mode: 0o700 });
-        const dir = await fs.promises.mkdtemp(path.join(base, 'file-'));
-        const leaf = path.basename(args.filename || 'download').replace(/^\.+|[\x00-\x1f:]/g, '_') || 'download';
-        const target = path.join(dir, leaf);
-        try {
-          await pipeline(response.getReadableStream(), fs.createWriteStream(target, { flags: 'wx', mode: 0o600 }));
-        } catch (error) {
-          await fs.promises.rm(dir, { recursive: true, force: true });
-          throw error;
-        }
-        return { content: [{ type: 'text', text: target }] };
-      }
-    });
+  return tools;
+}
+
+function toolNames(custom, readOnly, requested = require('./lark_user_scopes.json').scopes.user) {
+  const enabled = new Set(requested);
+  const groups = readOnly ? baselineReads : { ...baselineReads, ...baselineWrites };
+  return [
+    ...Object.entries(groups).filter(([scope]) => enabled.has(scope)).flatMap(([, names]) => names),
+    ...custom.map(tool => tool.name).filter(name => !customReadScopes[name] || enabled.has(customReadScopes[name])),
+  ];
+}
+
+function registerAppTools(settings, requested) {
+  const sdk = local('@larksuiteoapi/node-sdk');
+  const { z } = local('zod');
+  const { AllTools } = require(path.join(pkg, 'mcp-tool/tools'));
+  const custom = buildAppTools({ sdk, z, downloadDir: settings.downloadDir });
+  if (!settings.readOnly && requested.includes('drive:file:upload')) {
+    custom.push(require('./lib/drive-upload.cjs').makeUploadTool(sdk, z));
   }
+  const extra = releaseTools({ sdk, z, settings, requested, upstream: AllTools });
+  // Replace the built-in search entry in place. Never register two handlers under one name.
+  for (const tool of [...custom, ...extra]) {
+    const index = AllTools.findIndex(t => t.name === tool.name);
+    if (index === -1) AllTools.push(tool);
+    else AllTools[index] = tool;
+  }
+  custom.push(...extra);
+  return toolNames(custom, settings.readOnly, requested);
+}
+
+// In MCP mode stdout carries the protocol. The Lark SDK logs with console.log/info,
+// so send console output to stderr. The MCP transport writes to stdout directly.
+function keepStdoutForProtocol() {
+  const toStderr = (...args) => console.error(...args);
+  console.log = toStderr;
+  console.info = toStderr;
+  console.debug = toStderr;
+  console.dir = (value, options) => process.stderr.write(util.inspect(value, options) + '\n');
 }
 
 async function main() {
   const mode = process.argv[2] || 'mcp';
-  if (!app || !/^cli_[a-zA-Z0-9]+$/.test(app)) throw new Error('Set LARK_APP_ID to your internal Lark app ID.');
+  if (mode === 'check-scopes') {
+    const file = process.argv[3] || process.env.LARK_SCOPE_FILE;
+    if (!file) throw new Error('Provide the path to a Lark scope export.');
+    const scopes = require('./permissions/profile.cjs').readProfile(path.resolve(file));
+    const { parseFlag } = require('./lib/settings.cjs');
+    const readOnly = parseFlag('LARK_READONLY', process.env.LARK_READONLY);
+    const tools = registerAppTools({ readOnly }, scopes);
+    const bundled = new Set(['offline_access', ...require('./lark_user_scopes.json').scopes.user]);
+    console.log(JSON.stringify({ user_scopes: scopes, read_only: readOnly, tool_count: tools.length,
+      tools: tools.sort(), outside_bundled_profile: scopes.filter(s => !bundled.has(s)) }, null, 2));
+    return;
+  }
+  // A private installation may have a local app ID and an existing Keychain service.
+  // Never read a per-checkout file for these defaults, or store the secret in it.
+  const defaultsPath = path.join(require('node:os').homedir(), '.local/share/lark-app-mcp');
+  const config = path.join(defaultsPath, 'installation.json');
+  const defaults = install === defaultsPath && !process.env.LARK_APP_ID && fs.existsSync(config)
+    ? JSON.parse(fs.readFileSync(config, 'utf8')) : {};
+  const settings = readSettings({ LARK_APP_ID: defaults.appId, ...process.env });
+  const service = defaults.service || 'Lark MCP for Codex and Claude';
   const keytar = local('keytar');
   if (mode === 'store') {
     const value = fs.readFileSync(0, 'utf8').trim();
     if (!value || /\s/.test(value)) throw new Error('Enter the App Secret from the app’s Credentials & Basic Info page.');
-    await keytar.setPassword(service, app, value);
+    await keytar.setPassword(service, settings.app, value);
     return;
   }
   if (!['mcp', 'login'].includes(mode)) throw new Error('Unknown launcher mode.');
-  const secret = await keytar.getPassword(service, app);
+  const secret = await keytar.getPassword(service, settings.app);
   if (!secret) throw new Error('Open Connect Lark.command once to connect your internal app.');
+  if (mode === 'mcp') keepStdoutForProtocol();
   process.umask(0o077);
   process.chdir(install);
   process.env.APP_SECRET = secret;
@@ -94,15 +188,21 @@ async function main() {
     const { readProfile, isolateProfile } = require('./permissions/profile.cjs');
     requested = readProfile(process.env.LARK_SCOPE_FILE);
     const { AUTH_CONFIG } = require(path.join(pkg, 'auth/config'));
-    isolateProfile(AUTH_CONFIG, app, requested);
+    isolateProfile(AUTH_CONFIG, settings.app, requested);
   } else {
     requested = ['offline_access', ...require('./lark_user_scopes.json').scopes.user];
   }
-  registerAppTools(requested);
-  process.argv = [process.execPath, path.join(pkg, 'cli.js'), mode, '-a', app,
-    '-d', 'https://open.larksuite.com', '--host', 'localhost', '--port', '16387',
+  const tools = registerAppTools(settings, requested);
+  if (!tools.length) throw new Error('No supported tools for this profile. Run check-scopes before sign-in.');
+  process.argv = [process.execPath, path.join(pkg, 'cli.js'), mode, '-a', settings.app,
+    '-d', settings.domain, '--host', 'localhost', '--port', String(settings.port),
     '--scope', requested.join(' ')];
   if (mode === 'mcp') process.argv.push('--oauth', '--token-mode', 'user_access_token', '-l', 'en', '-t', tools.join(','));
   require(path.join(pkg, 'cli.js'));
 }
-main().catch(error => { console.error(error.message); process.exitCode = 1; });
+
+if (require.main === module) {
+  main().catch(error => { console.error(error.message); process.exitCode = 1; });
+}
+
+module.exports = { registerAppTools, buildAppTools, toolNames, keepStdoutForProtocol, readTools, writeTools };

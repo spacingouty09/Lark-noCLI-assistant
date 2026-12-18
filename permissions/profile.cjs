@@ -5,7 +5,7 @@ const crypto = require('node:crypto');
 const path = require('node:path');
 const catalog = require('./catalog');
 
-function readProfile(file) {
+function readProfile(file, { warn = message => console.error(message) } = {}) {
   if (!path.isAbsolute(file)) throw new Error('LARK_SCOPE_FILE must be an absolute path.');
   const { scopes } = JSON.parse(fs.readFileSync(file, 'utf8'));
   for (const identity of ['user', 'tenant']) {
@@ -15,8 +15,12 @@ function readProfile(file) {
       throw new Error('The scope file contains an unavailable or invalid ' + identity + ' permission.');
     }
   }
+  if (scopes.tenant.length) warn('Tenant permissions in the export are ignored by this user-only connector.');
   const user = [...new Set(scopes.user)].sort();
   if (!user.length) throw new Error('Select at least one user permission for the personal connector.');
+  if (!user.includes('offline_access')) {
+    warn('Warning: LARK_SCOPE_FILE has no offline_access, so each Lark sign-in lasts about 2 hours and cannot refresh.');
+  }
   return user;
 }
 

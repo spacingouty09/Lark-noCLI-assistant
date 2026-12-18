@@ -1,100 +1,184 @@
 # Lark noCLI assistant
 
-If your company hasn’t approved Lark CLI for your account, you can still connect Codex or Claude to Lark on macOS through an **internal Lark app**. Your Lark admin reviews the app and its requested permissions separately. Once the app is approved for you, sign in with your Lark account. The connector then calls the Lark API directly, without installing Lark CLI or requesting CLI access.
+Connect **Codex, Claude Desktop, or Claude Code** to Lark through a local Model Context Protocol (MCP) server. Search Docs and Wiki, read chats, and work with Drive files using your own Lark account.
 
-## What you can access
+If your company hasn’t approved Lark CLI, your administrator can review an **internal Lark app** separately. The connector calls Lark directly. It requires no Lark CLI installation or CLI access approval.
 
-Each operation requires both an approved app permission and access to the item in your own Lark account.
+**Choose permissions before review.** Start with a single capability like document search, or use the bundled profile. Preview the tools your choices enable before you submit the app.
 
-| Lark content | What you can do from Codex or Claude |
+[Permission workflow](#permission-workflow) · [Connect a client](#configure-the-clients) · [Tool guide](docs/tools.md) · [Admin guide](docs/lark-admin-setup.md) · [Troubleshooting](docs/troubleshooting.md) · [Changelog](CHANGELOG.md)
+
+## How it works
+
+| Component | Where it runs | What it does |
+| --- | --- | --- |
+| Internal Lark app | Your workspace’s Developer Console | Defines the available permissions, who can use the app, and where Lark redirects the browser after sign-in. |
+| MCP connector | Your computer | Signs you in, exposes tools to your AI client, and calls Lark with your user authorization. |
+
+Your workspace controls which permissions the app can request. You authorize the app with your own account. Lark also checks your access to each resource. The connector uses user permissions and does not need a bot invitation to each group.
+
+## What you can do
+
+| Area | Supported actions |
 | --- | --- |
-| Group chats, direct messages, and threads | Search messages by keyword, read individual messages, and retrieve conversation or thread history. Chat access is read-only. |
-| Docs | Search and read documents. Where you have edit rights, create Docs, add content, and update existing text blocks. |
-| Wiki spaces and pages | Browse spaces and child pages, create pages, and read or edit pages backed by Docs. |
-| Drive folders and files | List folders, find and download files, and upload a local file to a writable folder. |
-| Sheets, Base tables, and Slides | Request and download exports in the formats Lark supports for each item. |
+| Docs and Wiki | Search by keyword, browse Wiki pages, read and edit Docs, create documents and Wiki nodes, copy documents, import files, and convert Markdown or HTML into blocks. |
+| Drive and attachments | List and create folders, upload and download files and document media, and export supported documents, Sheets, Slides, and Base tables. |
+| Chats | Search messages and read accessible group conversations, direct messages, and threads. Chat tools are read-only. |
+| Comments and sharing | Add comments, reply, edit replies, resolve or reopen threads, manage comment subscriptions, check access, and list or add collaborators. |
+| Base | Inspect tables, fields, views, forms and roles, search records, and comment on a record. |
+| Whiteboards and HTML | Read and append board nodes, download board images, change themes, and publish or retrieve embedded HTML5 content. |
+| Document activity | Check revisions and inline mentions, or watch a selected Doc for up to 30 seconds per call. |
 
-Downloads are saved in a new folder under `~/Documents/Codex/Lark Downloads`.
+Document watches compare snapshots on demand. They do not receive background push events. Updating an embedded diagram replaces the selected diagram after confirmation. Individual whiteboard nodes cannot be patched in place. See the [tool guide](docs/tools.md) for details.
 
-For the workspace reviewer, see the [app setup and permission guide](docs/lark-admin-setup.md). For connection tests and common errors, see [troubleshooting](docs/troubleshooting.md).
+## Install the connector
 
-## Upload files in 1.0.2
-
-Upgrading from 1.0.1 adds one user scope, `drive:file:upload`. After your admin releases the app with that scope, sign in again using `node lark-app.cjs login` with your existing app environment and restart your MCP client. If you use a custom scope file, include the new scope there too. To keep using the previous permissions, omit it from your custom scope file. The upload tool stays hidden when the scope is absent.
-
-Ask your client to upload a specific file, for example “Upload `/absolute/path/report.pdf` to the root of My Space.” For a shared folder, give the folder link and check who can see its contents. The tool takes an absolute `file_path`, an optional `folder_token` (omit for the root), and an optional `filename`. It returns a file token, name and size. It creates a file without converting it to a native Doc or modifying sharing settings.
-
-Files over 20 MiB upload in parts. If a request times out, check the destination before retrying to avoid a duplicate. Run `node --test test/drive-upload.test.cjs` to test uploads against a local mock server.
-
-## Platform compatibility
-
-The internal Lark app and its approved permissions can be reused across operating systems. The local connector requires Node.js 20 or later.
-
-| Platform | Test status and setup |
-| --- | --- |
-| macOS | The documented setup targets macOS. Loading the connector and listing its MCP tools have been tested locally. The sign-in launcher uses zsh and stores the app secret in macOS Keychain. |
-| Windows | **Untested.** The supplied `.command` launcher uses zsh. Native Windows setup needs an equivalent sign-in flow, such as a PowerShell launcher. The connector’s credential library supports Windows Credential Vault. |
-| Linux | **Untested.** The launcher may work with zsh and a running Secret Service keyring accessible to your user session. The credential library uses `libsecret` and may also need its development package during installation. |
-
-Windows and Linux compatibility reports are welcome. If you run into a problem, include your OS version, Node.js version, MCP client, the step that failed, and the error message with credentials and private workspace details removed. [Open a GitHub issue](https://github.com/spacingouty09/Lark-noCLI-assistant/issues/new)
-
-## Set up the Lark app
-
-1. Create or select an internal app in the [Lark Developer Console](https://open.larksuite.com/app).
-2. In **Permissions & Scopes**, import [lark_user_scopes.json](lark_user_scopes.json) and enable `offline_access` for token refresh.
-3. In **Security Settings**, add the redirect URL `http://localhost:16387/callback`.
-4. Select the people who should use the app and submit the version for release. Your organization reviews the requested permissions. Lark also checks the signed-in user's rights on each resource.
-
-For a custom permission list, copy the JSON file and edit its `scopes.user` array to match your approved permissions. Include `offline_access` in that array if you want token refresh. Set `LARK_SCOPE_FILE` to the copy’s absolute path in both the sign-in launcher environment and the MCP client. The connector validates the file and keeps a separate sign-in for each app and set of user permissions. By default it requests the 21 bundled user permissions plus `offline_access`.
-
-## Connect on macOS
-
-Install Node.js 20 or later. In Terminal, run the following commands. Keep the checkout at a stable path so your clients can launch it.
+Use Node.js 20 or later. Keep the checkout at a stable path so your clients can launch it.
 
 ```sh
 git clone https://github.com/spacingouty09/Lark-noCLI-assistant.git
 cd Lark-noCLI-assistant
 npm ci
+```
+
+## Permission workflow
+
+The app developer selects permissions in Lark. Previewing the exported file locally lets you check which tools will be available before you request approval.
+
+```mermaid
+flowchart TD
+    A[Create or open an internal Lark app] --> B[Choose user permissions in Developer Console]
+    B --> C[Export permissions as JSON]
+    C --> D[Preview available MCP tools locally]
+    D --> E{Do the tools meet your needs?}
+    E -->|Revise| B
+    E -->|Yes| F[Submit the app for admin review]
+    F -->|Approved and released| G[Authorize with your Lark account]
+    G --> H[Connect Codex or Claude]
+```
+
+If the app is already released with the permissions you need, [sign in](#submit-and-sign-in) and [configure your client](#configure-the-clients). For an existing installation, check the [changelog](CHANGELOG.md) for permission changes before upgrading.
+
+## Choose permissions before admin review
+
+An app owner or collaborator with permission to edit the app can make these choices. If you only use the app, ask its developer to configure it.
+
+1. Open an internal app in the [Lark Developer Console](https://open.larksuite.com/app). For Feishu, use the [Feishu Developer Console](https://open.feishu.cn/app) and set `LARK_DOMAIN=feishu` during setup and in your MCP client.
+2. Under **Permissions & Scopes**, choose **User token scopes** for the work you need. For example, choose `search:docs:read` for document search. Include `offline_access` if you want automatic token refresh.
+3. Under **Batch Actions → Batch import/export scopes → Export**, save the JSON outside your checkout. Keep only the user permissions you intend to request locally. The connector ignores tenant permissions.
+4. Preview the export from the checkout. This local check needs no sign-in and submits nothing to Lark.
+
+```sh
+export LARK_SCOPE_FILE="$HOME/Downloads/lark-scopes.json"
+npm run check:scopes -- "$LARK_SCOPE_FILE"
+```
+
+The preview lists the user scopes, enabled tools and permissions outside the bundled profile. A permission alone cannot add a tool the connector hasn’t implemented. If the preview shows zero tools, check the selected scopes before submitting.
+
+A **search-only profile** with automatic refresh looks like this.
+
+```json
+{
+  "scopes": {
+    "tenant": [],
+    "user": ["search:docs:read", "offline_access"]
+  }
+}
+```
+
+This enables `search_v2_docWiki_search` and the compatible `docx_builtin_search` interface. Opening a matched Doc also requires `docx:document:readonly`.
+
+**Bundled profile** — To request the full set, import [lark_user_scopes.json](lark_user_scopes.json) in the console and enable `offline_access` separately. Leave `LARK_SCOPE_FILE` unset for the bundled profile. See the [permission map](docs/tools.md#permission-map) for the capabilities this enables. Set `LARK_READONLY=1` to hide write tools.
+
+## Submit and sign in
+
+1. In **Security Settings**, add `http://localhost:16387/callback` as a redirect URL. If you use a custom port, register the corresponding URL.
+2. In **Version Management & Release**, create a version, check the permission changes, select who can use the app, and submit for review. Your workspace’s [approval rules](https://open.larksuite.com/document/server-docs/getting-started/overview-of-app-scopes) apply.
+3. Once the version is released, run the launcher from the same terminal where you set your scope file.
+
+```sh
 ./"Connect Lark.command"
 ```
 
-Enter your app ID and secret at the prompts and complete the browser sign-in. The launcher stores the secret in macOS Keychain. Both clients on the same Mac can use the same app and sign-in. If the native Keychain dependency needs to compile, install the Xcode Command Line Tools and rerun `npm ci`.
+Enter your app ID and secret at the prompts. The macOS launcher stores the secret in Keychain. Sign in to the correct workspace in your browser. Keep secrets, tokens and authorization links out of Git, client configuration and issue reports.
 
 ## Configure the clients
 
-Use the absolute paths to your Node executable (`command -v node`) and this checkout. Substitute your own app ID in the examples.
+Use the absolute paths to Node (`command -v node`) and the checkout. Replace the example app ID. **For a custom profile, set the same absolute `LARK_SCOPE_FILE` path in the client and at sign-in.** Remove that variable from the examples if you use the bundled profile.
 
-**Codex** — add this entry to `~/.codex/config.toml`.
+### Codex
+
+Add an entry to `~/.codex/config.toml`.
 
 ```toml
-[mcp_servers.lark]
+[mcp_servers.lark-local]
 command = "/absolute/path/to/node"
 args = ["/absolute/path/to/Lark-noCLI-assistant/lark-app.cjs"]
 
-[mcp_servers.lark.env]
+[mcp_servers.lark-local.env]
 LARK_APP_ID = "cli_YOURAPPID"
+LARK_SCOPE_FILE = "/absolute/path/to/lark-scopes.json"
 ```
 
-**Claude Desktop** — merge this entry into `~/Library/Application Support/Claude/claude_desktop_config.json`.
+### Claude Desktop
+
+Merge this entry into `~/Library/Application Support/Claude/claude_desktop_config.json`.
 
 ```json
 {
   "mcpServers": {
-    "lark": {
+    "lark-local": {
       "command": "/absolute/path/to/node",
       "args": ["/absolute/path/to/Lark-noCLI-assistant/lark-app.cjs"],
-      "env": { "LARK_APP_ID": "cli_YOURAPPID" }
+      "env": {
+        "LARK_APP_ID": "cli_YOURAPPID",
+        "LARK_SCOPE_FILE": "/absolute/path/to/lark-scopes.json"
+      }
     }
   }
 }
 ```
 
-**Claude Code** — from the checkout, run:
+### Claude Code
+
+Run this from the checkout with your scope file set. Omit the second `--env` argument for the bundled profile.
 
 ```sh
-claude mcp add lark --transport stdio --scope user --env LARK_APP_ID=cli_YOURAPPID -- "$(command -v node)" "$PWD/lark-app.cjs"
+claude mcp add lark-local --transport stdio --scope user \
+  --env LARK_APP_ID=cli_YOURAPPID --env LARK_SCOPE_FILE="$LARK_SCOPE_FILE" \
+  -- "$(command -v node)" "$PWD/lark-app.cjs"
 ```
 
-Restart the client after configuring it. To verify access, ask it to list one Lark Wiki space available to you. A successful sign-in and an approved app version with the required scopes are needed for live data.
+Restart the client. Try **“Search Lark Docs and Wiki for a document titled ‘Project Plan’ and show only the matching titles and links.”** Use a title you know you can access.
 
-The launcher uses [Lark's official OpenAPI MCP server](https://github.com/larksuite/lark-openapi-mcp) and adds user-authorized message reads and file downloads and uploads.
+## Settings
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `LARK_APP_ID` | Required for a new setup | Your internal app ID. |
+| `LARK_SCOPE_FILE` | Bundled profile | Absolute path to a custom permission export. Each custom app and scope combination has a separate sign-in. |
+| `LARK_DOMAIN` | `lark` | Use `feishu` for Feishu tenants in China. |
+| `LARK_OAUTH_PORT` | `16387` | Local sign-in callback port. |
+| `LARK_DOWNLOAD_DIR` | `~/Documents/Codex/Lark Downloads` | Each file download gets a new private directory. |
+| `LARK_READONLY` | `0` | Set to `1` to hide write tools. Search, reading, conversion, exports and downloads remain available. This does not revoke granted permissions. |
+
+## Compatibility
+
+| Platform | Status |
+| --- | --- |
+| macOS | Tested with Lark, Node.js 22 and macOS Keychain. The setup launcher uses zsh. |
+| Windows | **Untested.** Use Node directly or a PowerShell equivalent of the launcher. The credential library supports Windows Credential Vault. |
+| Linux | **Untested.** The launcher requires zsh, a working Secret Service keyring and potentially `libsecret` development packages. |
+| Feishu | **Untested.** Domain selection is supported. Confirm scopes and API availability in the Feishu console. |
+
+[Report a compatibility issue](https://github.com/spacingouty09/Lark-noCLI-assistant/issues/new) with your OS, Node version, client, failing step and a sanitized error message. See [troubleshooting](docs/troubleshooting.md) for common setup problems.
+
+## Development
+
+The [launcher](lark-app.cjs) uses [Lark’s OpenAPI MCP server](https://github.com/larksuite/lark-openapi-mcp). It selects tools by permission and read-only mode. The [tool registry](lib/release-tools.cjs), [search adapter](lib/search.cjs), and [document tools](lib/document-tools.cjs) extend the SDK.
+
+```sh
+npm test                  # Run local tests without a Lark account
+npm run check             # Check compatibility with the upstream SDK
+npm run refresh-catalog   # Refresh the public scope catalog and review the diff
+```
