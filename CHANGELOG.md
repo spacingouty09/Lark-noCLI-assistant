@@ -2,6 +2,13 @@
 
 This file tracks changes to the connector and its bundled Lark permissions. For a new installation, follow the [README](README.md#permission-workflow). Before upgrading, compare the changes below with your approved scope file.
 
+## 1.0.5
+
+- Added `npx lark-nocli-assistant setup` with a hidden App Secret prompt, OS keyring storage, browser sign-in and version-pinned client configuration. Pass `--dry-run` to preview the setup.
+- Fixed dependency resolution for npm installations and added a clean installation test for the public package.
+- Added GitHub Actions for tests and release-based npm publishing. See the [publishing guide](docs/publishing.md).
+- Kept the 1.0.4 tools and user permissions. Existing source installations can keep their current client settings. This update requires no additional Lark scopes.
+
 ## 1.0.4
 
 ### Document search

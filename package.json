@@ -1,8 +1,7 @@
 {
   "name": "lark-nocli-assistant",
-  "version": "1.0.4",
-  "private": true,
-  "description": "A user-authorized Lark MCP connector for Codex and Claude on macOS.",
+  "version": "1.0.5",
+  "description": "Local MCP server for Codex and Claude to work with Lark Docs, Wiki, Drive and chats through a user-authorized internal app.",
   "engines": {
     "node": ">=20"
   },
@@ -10,12 +9,33 @@
     "test": "node --test",
     "check:scopes": "node lark-app.cjs check-scopes",
     "check": "node --test test/upstream.test.cjs",
-    "refresh-catalog": "node permissions/refresh-catalog.cjs"
+    "refresh-catalog": "node permissions/refresh-catalog.cjs",
+    "test:package": "node scripts/test-package.cjs"
   },
   "dependencies": {
     "@larksuiteoapi/lark-mcp": "0.5.1",
     "@larksuiteoapi/node-sdk": "1.77.0",
     "keytar": "7.9.0",
     "zod": "4.6.7"
+  },
+  "bin": {
+    "lark-nocli-assistant": "lark-app.cjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/spacingouty09/Lark-noCLI-assistant.git"
+  },
+  "files": [
+    "lark-app.cjs",
+    "lark_user_scopes.json",
+    "lib/*.cjs",
+    "permissions/catalog.js",
+    "permissions/profile.cjs",
+    "docs/*.md",
+    "CHANGELOG.md"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
   }
 }

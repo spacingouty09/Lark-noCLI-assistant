@@ -31,15 +31,19 @@ Your workspace controls which permissions the app can request. You authorize the
 
 Document watches compare snapshots on demand. They do not receive background push events. Updating an embedded diagram replaces the selected diagram after confirmation. Individual whiteboard nodes cannot be patched in place. See the [tool guide](docs/tools.md) for details.
 
-## Install the connector
+## Quick start
 
-Use Node.js 20 or later. Keep the checkout at a stable path so your clients can launch it.
+Use Node.js 20 or later with npm and a working OS keyring. If you still need an internal app or an approved scope profile, follow the [permission workflow](#permission-workflow) first.
+
+For a released app using the bundled permissions, check that the [npm package](https://www.npmjs.com/package/lark-nocli-assistant) links to this repository, then run the following in a terminal.
 
 ```sh
-git clone https://github.com/spacingouty09/Lark-noCLI-assistant.git
-cd Lark-noCLI-assistant
-npm ci
+npx lark-nocli-assistant setup
 ```
+
+Enter your App ID and App Secret at the prompts. Setup stores the secret in the OS keyring, prints client configuration and starts browser sign-in. Press Enter at the secret prompt to reuse a saved key for that App ID. Setup leaves your client files untouched. After sign-in, [merge the settings](#configure-the-clients) into your client and restart it.
+
+To preview the tool count and client settings without a keyring operation or Lark sign-in, run `npx lark-nocli-assistant setup --dry-run`. If the package is unavailable on npm, use the [source installation](#install-from-source).
 
 ## Permission workflow
 
@@ -66,11 +70,11 @@ An app owner or collaborator with permission to edit the app can make these choi
 1. Open an internal app in the [Lark Developer Console](https://open.larksuite.com/app). For Feishu, use the [Feishu Developer Console](https://open.feishu.cn/app) and set `LARK_DOMAIN=feishu` during setup and in your MCP client.
 2. Under **Permissions & Scopes**, choose **User token scopes** for the work you need. For example, choose `search:docs:read` for document search. Include `offline_access` if you want automatic token refresh.
 3. Under **Batch Actions → Batch import/export scopes → Export**, save the JSON outside your checkout. Keep only the user permissions you intend to request locally. The connector ignores tenant permissions.
-4. Preview the export from the checkout. This local check needs no sign-in and submits nothing to Lark.
+4. Preview the export in a terminal. This local check needs no sign-in and submits nothing to Lark.
 
 ```sh
 export LARK_SCOPE_FILE="$HOME/Downloads/lark-scopes.json"
-npm run check:scopes -- "$LARK_SCOPE_FILE"
+npx lark-nocli-assistant check-scopes "$LARK_SCOPE_FILE"
 ```
 
 The preview lists the user scopes, enabled tools and permissions outside the bundled profile. A permission alone cannot add a tool the connector hasn’t implemented. If the preview shows zero tools, check the selected scopes before submitting.
@@ -97,14 +101,14 @@ This enables `search_v2_docWiki_search` and the compatible `docx_builtin_search`
 3. Once the version is released, run the launcher from the same terminal where you set your scope file.
 
 ```sh
-./"Connect Lark.command"
+npx lark-nocli-assistant setup
 ```
 
-Enter your app ID and secret at the prompts. The macOS launcher stores the secret in Keychain. Sign in to the correct workspace in your browser. Keep secrets, tokens and authorization links out of Git, client configuration and issue reports.
+Sign in to the correct workspace in your browser. Keep secrets, tokens and authorization links out of Git, client configuration and issue reports.
 
 ## Configure the clients
 
-Use the absolute paths to Node (`command -v node`) and the checkout. Replace the example app ID. **For a custom profile, set the same absolute `LARK_SCOPE_FILE` path in the client and at sign-in.** Remove that variable from the examples if you use the bundled profile.
+Use the snippets printed by setup. They pin the connector version and include your selected settings. For a custom profile, keep the same absolute `LARK_SCOPE_FILE` path in the client and at sign-in. Remove that variable from the examples for the bundled profile. If your client cannot find `npx`, use its full path and ensure Node is on the client's PATH.
 
 ### Codex
 
@@ -112,8 +116,8 @@ Add an entry to `~/.codex/config.toml`.
 
 ```toml
 [mcp_servers.lark-local]
-command = "/absolute/path/to/node"
-args = ["/absolute/path/to/Lark-noCLI-assistant/lark-app.cjs"]
+command = "npx"
+args = ["-y", "lark-nocli-assistant@1.0.5", "mcp"]
 
 [mcp_servers.lark-local.env]
 LARK_APP_ID = "cli_YOURAPPID"
@@ -128,8 +132,8 @@ Merge this entry into `~/Library/Application Support/Claude/claude_desktop_confi
 {
   "mcpServers": {
     "lark-local": {
-      "command": "/absolute/path/to/node",
-      "args": ["/absolute/path/to/Lark-noCLI-assistant/lark-app.cjs"],
+      "command": "npx",
+      "args": ["-y", "lark-nocli-assistant@1.0.5", "mcp"],
       "env": {
         "LARK_APP_ID": "cli_YOURAPPID",
         "LARK_SCOPE_FILE": "/absolute/path/to/lark-scopes.json"
@@ -141,12 +145,12 @@ Merge this entry into `~/Library/Application Support/Claude/claude_desktop_confi
 
 ### Claude Code
 
-Run this from the checkout with your scope file set. Omit the second `--env` argument for the bundled profile.
+Run this with your scope file set. Omit the second `--env` argument for the bundled profile.
 
 ```sh
 claude mcp add lark-local --transport stdio --scope user \
   --env LARK_APP_ID=cli_YOURAPPID --env LARK_SCOPE_FILE="$LARK_SCOPE_FILE" \
-  -- "$(command -v node)" "$PWD/lark-app.cjs"
+  -- npx -y lark-nocli-assistant@1.0.5 mcp
 ```
 
 Restart the client. Try **“Search Lark Docs and Wiki for a document titled ‘Project Plan’ and show only the matching titles and links.”** Use a title you know you can access.
@@ -166,12 +170,23 @@ Restart the client. Try **“Search Lark Docs and Wiki for a document titled ‘
 
 | Platform | Status |
 | --- | --- |
-| macOS | Tested with Lark, Node.js 22 and macOS Keychain. The setup launcher uses zsh. |
-| Windows | **Untested.** Use Node directly or a PowerShell equivalent of the launcher. The credential library supports Windows Credential Vault. |
-| Linux | **Untested.** The launcher requires zsh, a working Secret Service keyring and potentially `libsecret` development packages. |
+| macOS | Tested with Lark, Node.js 22 and macOS Keychain. The optional double-click launcher uses zsh. |
+| Windows | **Untested.** Run setup from a terminal. The credential library supports Windows Credential Vault. |
+| Linux | **Desktop sign-in untested.** Requires a working Secret Service keyring and may need `libsecret-1-dev` on Debian or Ubuntu. |
 | Feishu | **Untested.** Domain selection is supported. Confirm scopes and API availability in the Feishu console. |
 
 [Report a compatibility issue](https://github.com/spacingouty09/Lark-noCLI-assistant/issues/new) with your OS, Node version, client, failing step and a sanitized error message. See [troubleshooting](docs/troubleshooting.md) for common setup problems.
+
+## Install from source
+
+```sh
+git clone https://github.com/spacingouty09/Lark-noCLI-assistant.git
+cd Lark-noCLI-assistant
+npm ci
+node lark-app.cjs setup
+```
+
+Keep the checkout at a stable path. Substitute `node lark-app.cjs` for `npx lark-nocli-assistant` when previewing scopes or signing in. To keep clients on the source copy, replace the generated command with the absolute path to Node and use only the absolute path to `lark-app.cjs` as the argument. Existing macOS users can also use `Connect Lark.command`.
 
 ## Development
 
@@ -179,6 +194,9 @@ The [launcher](lark-app.cjs) uses [Lark’s OpenAPI MCP server](https://github.c
 
 ```sh
 npm test                  # Run local tests without a Lark account
+npm run test:package      # Install and test the npm archive in a temporary project
 npm run check             # Check compatibility with the upstream SDK
 npm run refresh-catalog   # Refresh the public scope catalog and review the diff
 ```
+
+See the [publishing guide](docs/publishing.md) for GitHub Actions, release tags and npm trusted publishing.

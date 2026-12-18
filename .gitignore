@@ -7,3 +7,6 @@ node_modules/
 # Private installation settings and rollback copies
 installation.json
 backup-pre104-*/
+
+# Local npm release archives
+lark-nocli-assistant-*.tgz

@@ -1,3 +1,4 @@
+#!/usr/bin/env node
 'use strict';
 
 const fs = require('node:fs');
@@ -10,7 +11,7 @@ const { errorResult, repeatParams, safeFilename } = require('./lib/tool-helpers.
 
 const install = __dirname;
 const local = createRequire(path.join(install, 'package.json'));
-const pkg = path.join(install, 'node_modules/@larksuiteoapi/lark-mcp/dist');
+const pkg = path.join(path.dirname(local.resolve('@larksuiteoapi/lark-mcp/package.json')), 'dist');
 const { releaseTools } = require('./lib/release-tools.cjs');
 const baselineReads = {
   'space:document:retrieve': ['drive.v1.file.list'],
@@ -146,8 +147,31 @@ function keepStdoutForProtocol() {
   console.dir = (value, options) => process.stderr.write(util.inspect(value, options) + '\n');
 }
 
-async function main() {
-  const mode = process.argv[2] || 'mcp';
+const defaultService = 'Lark MCP for Codex and Claude';
+
+async function storeSecret(app, value, service = defaultService) {
+  if (!value || /\s/.test(value)) throw new Error('Enter the App Secret from the app’s Credentials & Basic Info page.');
+  await local('keytar').setPassword(service, app, value);
+}
+
+async function main(mode = process.argv[2] || 'mcp', prepared) {
+  if (['-h', '--help', 'help'].includes(mode) || process.argv[3] === '--help') {
+    console.log(require('./lib/setup.cjs').help);
+    return;
+  }
+  if (mode === '--version') {
+    console.log(require('./package.json').version);
+    return;
+  }
+  if (mode === 'setup') {
+    return require('./lib/setup.cjs').setup({
+      args: process.argv.slice(3), env: process.env, register: registerAppTools, store: storeSecret,
+      login(app, profile) {
+        process.env.LARK_APP_ID = app;
+        return main('login', profile);
+      },
+    });
+  }
   if (mode === 'check-scopes') {
     const file = process.argv[3] || process.env.LARK_SCOPE_FILE;
     if (!file) throw new Error('Provide the path to a Lark scope export.');
@@ -167,17 +191,11 @@ async function main() {
   const defaults = install === defaultsPath && !process.env.LARK_APP_ID && fs.existsSync(config)
     ? JSON.parse(fs.readFileSync(config, 'utf8')) : {};
   const settings = readSettings({ LARK_APP_ID: defaults.appId, ...process.env });
-  const service = defaults.service || 'Lark MCP for Codex and Claude';
-  const keytar = local('keytar');
-  if (mode === 'store') {
-    const value = fs.readFileSync(0, 'utf8').trim();
-    if (!value || /\s/.test(value)) throw new Error('Enter the App Secret from the app’s Credentials & Basic Info page.');
-    await keytar.setPassword(service, settings.app, value);
-    return;
-  }
+  const service = defaults.service || defaultService;
+  if (mode === 'store') return storeSecret(settings.app, fs.readFileSync(0, 'utf8').trim(), service);
   if (!['mcp', 'login'].includes(mode)) throw new Error('Unknown launcher mode.');
-  const secret = await keytar.getPassword(service, settings.app);
-  if (!secret) throw new Error('Open Connect Lark.command once to connect your internal app.');
+  const secret = await local('keytar').getPassword(service, settings.app);
+  if (!secret) throw new Error('Run setup and enter the App Secret to connect your internal app.');
   if (mode === 'mcp') keepStdoutForProtocol();
   process.umask(0o077);
   process.chdir(install);
@@ -186,13 +204,13 @@ async function main() {
   let requested;
   if (process.env.LARK_SCOPE_FILE) {
     const { readProfile, isolateProfile } = require('./permissions/profile.cjs');
-    requested = readProfile(process.env.LARK_SCOPE_FILE);
+    requested = prepared?.scopes || readProfile(process.env.LARK_SCOPE_FILE);
     const { AUTH_CONFIG } = require(path.join(pkg, 'auth/config'));
     isolateProfile(AUTH_CONFIG, settings.app, requested);
   } else {
     requested = ['offline_access', ...require('./lark_user_scopes.json').scopes.user];
   }
-  const tools = registerAppTools(settings, requested);
+  const tools = prepared?.tools || registerAppTools(settings, requested);
   if (!tools.length) throw new Error('No supported tools for this profile. Run check-scopes before sign-in.');
   process.argv = [process.execPath, path.join(pkg, 'cli.js'), mode, '-a', settings.app,
     '-d', settings.domain, '--host', 'localhost', '--port', String(settings.port),
