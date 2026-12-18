@@ -1,5 +1,9 @@
 # Lark noCLI assistant
 
+**English** · [简体中文](README.zh-CN.md)
+
+用自己的 Lark 账号连接 Codex 或 Claude，搜索云文档和知识库、查阅聊天记录、管理云盘文件。[查看中文安装与授权指南](README.zh-CN.md#快速开始)
+
 Connect **Codex, Claude Desktop, or Claude Code** to Lark through a local Model Context Protocol (MCP) server. Search Docs and Wiki, read chats, and work with Drive files using your own Lark account.
 
 If your company hasn’t approved Lark CLI, your administrator can review an **internal Lark app** separately. The connector calls Lark directly. It requires no Lark CLI installation or CLI access approval.
@@ -90,7 +94,7 @@ A **search-only profile** with automatic refresh looks like this.
 }
 ```
 
-This enables `search_v2_docWiki_search` and the compatible `docx_builtin_search` interface. Opening a matched Doc also requires `docx:document:readonly`.
+The preview lists `search.v2.docWiki.search` and `docx.builtin.search`. In your MCP client, these appear as `search_v2_docWiki_search` and the compatible `docx_builtin_search` interface. Opening a matched Doc also requires `docx:document:readonly`.
 
 **Bundled profile** — To request the full set, import [lark_user_scopes.json](lark_user_scopes.json) in the console and enable `offline_access` separately. Leave `LARK_SCOPE_FILE` unset for the bundled profile. See the [permission map](docs/tools.md#permission-map) for the capabilities this enables. Set `LARK_READONLY=1` to hide write tools.
 

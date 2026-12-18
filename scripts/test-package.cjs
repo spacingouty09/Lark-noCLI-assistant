@@ -24,7 +24,7 @@ try {
   const [pack] = JSON.parse(npm(root, 'pack', '--json', '--ignore-scripts', '--pack-destination', sandbox));
   assert.equal(pack.filename, name + '-' + version + '.tgz');
   const expected = [
-    'README.md', 'CHANGELOG.md', 'package.json', 'lark-app.cjs', 'lark_user_scopes.json',
+    'README.md', 'README.zh-CN.md', 'CHANGELOG.md', 'package.json', 'lark-app.cjs', 'lark_user_scopes.json',
     'permissions/catalog.js', 'permissions/profile.cjs',
     'docs/lark-admin-setup.md', 'docs/tools.md', 'docs/troubleshooting.md', 'docs/publishing.md',
     ...['document-tools', 'drive-upload', 'release-tools', 'search', 'settings', 'setup', 'tool-helpers']

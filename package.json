@@ -26,6 +26,7 @@
     "url": "git+https://github.com/spacingouty09/Lark-noCLI-assistant.git"
   },
   "files": [
+    "README.zh-CN.md",
     "lark-app.cjs",
     "lark_user_scopes.json",
     "lib/*.cjs",
