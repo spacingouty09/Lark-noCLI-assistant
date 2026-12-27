@@ -206,6 +206,8 @@ async function main(mode = process.argv[2] || 'mcp', prepared) {
   const secret = await local('keytar').getPassword(service, settings.app);
   if (!secret) throw new Error('Run setup and enter the App Secret to connect your internal app.');
   if (mode === 'mcp') keepStdoutForProtocol();
+  // Upstream reads APP_SECRET once at import, and a custom profile imports it below.
+  if (mode === 'login') process.env.APP_SECRET = secret;
   process.umask(0o077);
   process.chdir(install);
   delete process.env.USER_ACCESS_TOKEN;
@@ -221,7 +223,6 @@ async function main(mode = process.argv[2] || 'mcp', prepared) {
   const tools = prepared?.tools || registerAppTools(settings, requested);
   if (!tools.length) throw new Error('No supported tools for this profile. Run check-scopes before sign-in.');
   if (mode === 'mcp') return require('./lib/session.cjs').serveMcp(settings, secret, tools);
-  process.env.APP_SECRET = secret;
   process.argv = [process.execPath, path.join(pkg, 'cli.js'), mode, '-a', settings.app,
     '-d', settings.domain, '--host', 'localhost', '--port', String(settings.port),
     '--scope', requested.join(' ')];

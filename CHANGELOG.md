@@ -10,6 +10,7 @@ This file tracks changes to the connector and its bundled Lark permissions. For 
 - Added Drive directory transfers with explicit exclusions, SHA-256 verification, optional cloud copies, multipart checkpoints, bounded backoff and recovery after uncertain writes.
 - Added metadata lookups for up to 200 known Drive items. Existing profiles enable 71 standard tools, 93 with the 1.1.1 profile or 97 with either 1.1.2 or 1.1.3. No additional scopes are required by these tools.
 - Fixed single-cell reads by expanding a lone coordinate to a range. Verified Sheets edits, XLSX download, metadata lookup, duplicate handling and multipart resume in a test workspace. Only the first link per cell remained clickable in the exported XLSX.
+- Fixed sign-in with a custom `LARK_SCOPE_FILE`, which stopped with “Missing App Credentials” before opening the browser.
 
 ## 1.1.2 (local preview)
 
