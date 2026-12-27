@@ -21,6 +21,26 @@ If your company hasn’t approved Lark CLI, your administrator can review an **i
 
 Your workspace controls which permissions the app can request. You authorize the app with your own account. Lark also checks your access to each resource. The connector uses user permissions and does not need a bot invitation to each group.
 
+## Optional private bot on Mac
+
+[Set up the Codex bot](docs/bot.md) to answer your DMs and return your group or document @mentions **privately**. The bot uses a separate background service and app events. It must join a group to receive mentions there. The bot keeps group and comment tools read-only. Private DMs can also use authorized Mail, Sheets, Tasks and MindNote readers and confirm a proposed task edit. Use a permanent source checkout for this local preview. The pinned npm examples below still use the published MCP package.
+
+## 1.1.3 local preview
+
+The [1.1.3 profile](permissions/1.1.3-user.json) adds [one user permission](permissions/1.1.3-additions.json) to 1.1.2. With `mail:user_mailbox:readonly`, the connector can fill in the signed-in user's primary From address when saving a draft. Email sending stays disabled. After admin approval, use the full profile and sign in again. The default profile stays unchanged.
+
+[Preview and resume folder transfers, look up file metadata in batches, or append several links to one Sheets cell](docs/tools.md#drive-and-sheets-in-113). These tools use existing user permissions. They have been tested in a separate workspace. Use a dedicated test account and disposable files first. Each write requires a reviewed preview. Folder transfers verify content by downloading files, which can increase bandwidth use.
+
+## Email drafts with the 1.1.2 profile
+
+The [1.1.2 profile](permissions/1.1.2-user.json) adds four [draft tools](docs/tools.md#mail-drafts) for a total of 97 on this checkout. Compare the [three additional user permissions](permissions/1.1.2-additions.json) with your approved 1.1.1 profile. Use this profile only after admin approval and a new personal sign-in. The default profile is unchanged.
+
+Ask Codex to save a plain-text draft, or DM the [Mac bot](docs/bot.md#save-a-mail-draft) `/draft to=lee@example.com ask for a revised timeline`. The bot previews it before saving. Review recipients and send manually in Lark Mail. The connector rejects the Mail send scope.
+
+## Optional 1.1.1 tools
+
+The [extended profile](permissions/1.1.1-user.json) adds 22 tools for Lark Mail, Sheets, Tasks and MindNote to the 71 standard tools. Use the [11 additions](permissions/1.1.1-additions.json) to compare with the standard permissions. Use the complete profile for sign-in only after review and consent. For fewer permissions, export your approved user scopes instead. See the [tool guide](docs/tools.md#optional-111-tools) for examples, write safeguards and limitations.
+
 ## What you can do
 
 | Area | Supported actions |

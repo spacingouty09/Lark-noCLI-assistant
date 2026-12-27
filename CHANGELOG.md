@@ -2,6 +2,37 @@
 
 This file tracks changes to the connector and its bundled Lark permissions. For a new installation, follow the [README](README.md#permission-workflow). Before upgrading, compare the changes below with your approved scope file.
 
+## 1.1.3 (local preview)
+
+- The [1.1.3 profile](permissions/1.1.3-user.json) adds only [mailbox lookup](permissions/1.1.3-additions.json) (`mail:user_mailbox:readonly`) for the draft sender. Verified recipient-free draft creation and editing with this scope. Allow an exact Lark-generated HTML copy of plain text while preserving the block on rich drafts.
+
+- Added a preview and confirmation flow for appending multiple links in one Sheets cell. It checks existing formatting, skips exact duplicate URLs and reads back changes.
+- Added Drive directory transfers with explicit exclusions, SHA-256 verification, optional cloud copies, multipart checkpoints, bounded backoff and recovery after uncertain writes.
+- Added metadata lookups for up to 200 known Drive items. Existing profiles enable 71 standard tools, 93 with the 1.1.1 profile or 97 with either 1.1.2 or 1.1.3. No additional scopes are required by these tools.
+- Fixed single-cell reads by expanding a lone coordinate to a range. Verified Sheets edits, XLSX download, metadata lookup, duplicate handling and multipart resume in a test workspace. Only the first link per cell remained clickable in the exported XLSX.
+- Fixed sign-in with a custom `LARK_SCOPE_FILE`, which stopped with “Missing App Credentials” before opening the browser.
+
+## 1.1.2 (local preview)
+
+- Coordinated OAuth renewal across local clients and the Mac bot. Kept browser sign-in explicit and added renewal status to the bot.
+
+- Added four optional Mail tools to list, read, create and edit drafts. The extended profile includes subject and address access and the Modify email permission.
+- Added owner-only draft previews with expiring confirmation codes in private chat. Group and comment mentions cannot save drafts.
+- Blocked Mail send permission in custom profiles. The connector exposes no Mail send, scheduling or deletion tools.
+
+## 1.1.1 (local)
+
+- Added 21 optional user tools for Mail, Sheets, Tasks and MindNote. The standard profile stays unchanged.
+- Added full email matching for owner replies to forwarded cards, with an explicit preview fallback and confirmed task edits.
+- Added private DM readers and Wiki-backed MindNote lookup. Kept group and comment reads separate.
+- Fixed the MCP adapter's handling of unwrapped Drive and workbook export streams.
+
+## 1.1.0 (local preview)
+
+- Added an optional macOS [private Codex bot](docs/bot.md) for DMs and owner mentions in groups or document comments.
+- Added owner verification, private delivery, duplicate detection, a seven-tool read-only MCP worker and LaunchAgent management.
+- Kept the existing user OAuth profile. The bot uses separate app permissions and event subscriptions.
+
 ## 1.0.5
 
 - Added `npx lark-nocli-assistant setup` with a hidden App Secret prompt, OS keyring storage, browser sign-in and version-pinned client configuration. Pass `--dry-run` to preview the setup.

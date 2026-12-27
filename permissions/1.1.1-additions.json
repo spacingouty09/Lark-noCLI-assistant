@@ -1,0 +1,18 @@
+{
+  "scopes": {
+    "tenant": [],
+    "user": [
+      "mail:user_mailbox.message.body:read",
+      "mail:user_mailbox.message:readonly",
+      "mindnote:node:create",
+      "mindnote:node:read",
+      "sheets:spreadsheet.meta:read",
+      "sheets:spreadsheet.meta:write_only",
+      "sheets:spreadsheet:create",
+      "sheets:spreadsheet:read",
+      "sheets:spreadsheet:write_only",
+      "task:task:read",
+      "task:task:writeonly"
+    ]
+  }
+}

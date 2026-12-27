@@ -15,13 +15,19 @@ Restart the configured client, open a new chat, and ask “Use the Lark connecto
 | The launcher asks for an app ID or first-time setup | Set `LARK_APP_ID` in the client to the same app ID used in `setup`. Run the setup script as the same macOS user that runs the client. |
 | Lark rejects the redirect URL | Check that this app's registered redirect URL is exactly `http://localhost:16387/callback` (or your `LARK_OAUTH_PORT`). Start login and complete it in a browser on the same Mac. |
 | Sign-in expires or the callback port is busy | Finish one login at a time. If the one-minute authorization window expires, rerun the setup script to get a fresh link. If the port stays busy, use `lsof -nP -iTCP:16387 -sTCP:LISTEN` to identify its owner, or set `LARK_OAUTH_PORT` to a free port in both the launcher and the client, and register the matching redirect URL. |
-| You have to sign in again every couple of hours | Your `LARK_SCOPE_FILE` has no `offline_access` (the connector warns about this when it starts). Add it to the `scopes.user` array, include it in the app release, and sign in again. |
+| You have to sign in again every couple of hours | Confirm the current profile and grant include `offline_access`. Restart older MCP processes after upgrading. If the grant was revoked, sign in once with the same profile. |
 | Your workspace is on Feishu (China) | Set `LARK_DOMAIN=feishu` in the launcher and the client, and use the [Feishu Developer Console](https://open.feishu.cn/app). |
 | An older release shows approved and the new one shows under review | Check the exact version in **Version Management & Release**. An earlier release covers its approved scopes. Wait for the version with the new scopes to show **Released**, then sign in again so the user can grant them. |
-| Sign-in succeeds but a particular tool reports access denied | The tool result includes Lark's error `code` and `msg`. Check that the current release includes the tool's user scopes and that you authorized the correct workspace account. A missing scope (`99991679`) or expired token (`99991668`) returns a fresh authorization link. Open the same resource in Lark to check your access. Document and Wiki edits require edit rights. |
+| Sign-in succeeds but a particular tool reports access denied | The tool result includes Lark's error `code` and `msg`. Check that the current release includes the tool's user scopes and that you authorized the correct workspace account. Check the required scopes for `99991679`. For `99991668`, check the session before retrying a write. Open the same resource in Lark to check your access. Document and Wiki edits require edit rights. |
 | The assistant cannot create or edit Docs | Check whether `LARK_READONLY=1` is set in the client. It removes the write tools on purpose. |
 | The connector works in one client only | Compare the app ID, absolute Node path, checkout path, and macOS user in both configurations. Restart the client that had the old settings. |
 | A download succeeds but the file is hard to find | The tool returns the full local path. Each download gets its own folder under `~/Documents/Codex/Lark Downloads`, or under `LARK_DOWNLOAD_DIR` if set. |
+
+## Session renewal
+
+The connector uses the SDK’s Keychain-backed session store. MCP checks your session on each request. While running, the Mac bot also checks once a minute, including when chat is idle. Within five minutes of expiry, clients sharing a profile coordinate a single [Lark refresh](https://open.larksuite.com/document/uAjLw4CM/ukTMukTMukTM/authentication-management/access-token/refresh-user-access-token). A successful response replaces both tokens together. Routine requests never open the sign-in page.
+
+Use `node lark-app.cjs bot status` to check the listener. A renewal state of `ready` means a refresh grant is available. For `retry_pending`, check connectivity and try again after 30 seconds. If you see `sign_in_required` or Lark reports an expired, revoked or already used grant, run `node lark-app.cjs login` once with your original app and profile settings. Finish only the latest sign-in. After a long time offline a new sign-in may be unavoidable.
 
 ## Keep credentials and workspace data local
 

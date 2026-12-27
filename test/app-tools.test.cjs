@@ -109,3 +109,14 @@ test('read-only mode leaves out every write tool', () => {
   assert.ok(readOnly.includes('im.user.history'));
   assert.ok(readOnly.includes('drive.v1.file.download'));
 });
+
+test('finished exports work through the MCP adapter that unwraps response.data',async()=>{
+  const { Readable }=require('node:stream');
+  const tool=tools['drive.v1.exportTask.download'];
+  const body=Buffer.from('fixture export');
+  let url;
+  const result=await tool.customHandler({request:async req=>{url=req.url;return Readable.from([body]);}},
+    {token:'export1',filename:'book.xlsx'},{userAccessToken:'test'});
+  assert.equal(url,'/open-apis/drive/v1/export_tasks/file/export1/download');
+  assert.deepEqual(fs.readFileSync(result.content[0].text),body);
+});
