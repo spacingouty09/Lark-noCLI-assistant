@@ -2,9 +2,13 @@
 
 This file tracks changes to the connector and its bundled Lark permissions. For a new installation, follow the [README](README.md#permission-workflow). Before upgrading, compare the changes below with your approved scope file.
 
-## 1.1.3 (local preview)
+## 1.1.3
 
-- The [1.1.3 profile](permissions/1.1.3-user.json) adds only [mailbox lookup](permissions/1.1.3-additions.json) (`mail:user_mailbox:readonly`) for the draft sender. Verified recipient-free draft creation and editing with this scope. Allow an exact Lark-generated HTML copy of plain text while preserving the block on rich drafts.
+This is the first npm release since 1.0.5. It also includes everything listed under 1.1.0, 1.1.1 and 1.1.2 below.
+
+**Upgrading from 1.0.5:** change the pinned version in your client settings to `lark-nocli-assistant@1.1.3` and restart the client. The default profile requests the same Lark permissions as before. The Mail, Sheets, Tasks and MindNote tools stay off until you choose an extended profile, get it approved and sign in again.
+
+- The [1.1.3 profile](https://github.com/spacingouty09/Lark-noCLI-assistant/blob/v1.1.3/permissions/1.1.3-user.json) adds only [mailbox lookup](https://github.com/spacingouty09/Lark-noCLI-assistant/blob/v1.1.3/permissions/1.1.3-additions.json) (`mail:user_mailbox:readonly`) for the draft sender. Verified recipient-free draft creation and editing with this scope. Allow an exact Lark-generated HTML copy of plain text while preserving the block on rich drafts.
 
 - Added a preview and confirmation flow for appending multiple links in one Sheets cell. It checks existing formatting, skips exact duplicate URLs and reads back changes.
 - Added Drive directory transfers with explicit exclusions, SHA-256 verification, optional cloud copies, multipart checkpoints, bounded backoff and recovery after uncertain writes.
@@ -12,7 +16,7 @@ This file tracks changes to the connector and its bundled Lark permissions. For 
 - Fixed single-cell reads by expanding a lone coordinate to a range. Verified Sheets edits, XLSX download, metadata lookup, duplicate handling and multipart resume in a test workspace. Only the first link per cell remained clickable in the exported XLSX.
 - Fixed sign-in with a custom `LARK_SCOPE_FILE`, which stopped with “Missing App Credentials” before opening the browser.
 
-## 1.1.2 (local preview)
+## 1.1.2 (not published to npm)
 
 - Coordinated OAuth renewal across local clients and the Mac bot. Kept browser sign-in explicit and added renewal status to the bot.
 
@@ -20,14 +24,14 @@ This file tracks changes to the connector and its bundled Lark permissions. For 
 - Added owner-only draft previews with expiring confirmation codes in private chat. Group and comment mentions cannot save drafts.
 - Blocked Mail send permission in custom profiles. The connector exposes no Mail send, scheduling or deletion tools.
 
-## 1.1.1 (local)
+## 1.1.1 (not published to npm)
 
 - Added 21 optional user tools for Mail, Sheets, Tasks and MindNote. The standard profile stays unchanged.
 - Added full email matching for owner replies to forwarded cards, with an explicit preview fallback and confirmed task edits.
 - Added private DM readers and Wiki-backed MindNote lookup. Kept group and comment reads separate.
 - Fixed the MCP adapter's handling of unwrapped Drive and workbook export streams.
 
-## 1.1.0 (local preview)
+## 1.1.0 (not published to npm)
 
 - Added an optional macOS [private Codex bot](docs/bot.md) for DMs and owner mentions in groups or document comments.
 - Added owner verification, private delivery, duplicate detection, a seven-tool read-only MCP worker and LaunchAgent management.

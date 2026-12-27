@@ -23,9 +23,9 @@ Your workspace controls which permissions the app can request. You authorize the
 
 ## Optional private bot on Mac
 
-[Set up the Codex bot](docs/bot.md) to answer your DMs and return your group or document @mentions **privately**. The bot uses a separate background service and app events. It must join a group to receive mentions there. The bot keeps group and comment tools read-only. Private DMs can also use authorized Mail, Sheets, Tasks and MindNote readers and confirm a proposed task edit. Use a permanent source checkout for this local preview. The pinned npm examples below still use the published MCP package.
+[Set up the Codex bot](docs/bot.md) to answer your DMs and return your group or document @mentions **privately**. The bot uses a separate background service and app events. It must join a group to receive mentions there. The bot keeps group and comment tools read-only. Private DMs can also use authorized Mail, Sheets, Tasks and MindNote readers and confirm a proposed task edit. Run the bot from a permanent [source checkout](#install-from-source).
 
-## 1.1.3 local preview
+## New in 1.1.3
 
 The [1.1.3 profile](permissions/1.1.3-user.json) adds [one user permission](permissions/1.1.3-additions.json) to 1.1.2. With `mail:user_mailbox:readonly`, the connector can fill in the signed-in user's primary From address when saving a draft. Email sending stays disabled. After admin approval, use the full profile and sign in again. The default profile stays unchanged.
 
@@ -33,7 +33,7 @@ The [1.1.3 profile](permissions/1.1.3-user.json) adds [one user permission](perm
 
 ## Email drafts with the 1.1.2 profile
 
-The [1.1.2 profile](permissions/1.1.2-user.json) adds four [draft tools](docs/tools.md#mail-drafts) for a total of 97 on this checkout. Compare the [three additional user permissions](permissions/1.1.2-additions.json) with your approved 1.1.1 profile. Use this profile only after admin approval and a new personal sign-in. The default profile is unchanged.
+The [1.1.2 profile](permissions/1.1.2-user.json) adds four [draft tools](docs/tools.md#mail-drafts) for a total of 97. Compare the [three additional user permissions](permissions/1.1.2-additions.json) with your approved 1.1.1 profile. Use this profile only after admin approval and a new personal sign-in. The default profile is unchanged.
 
 Ask Codex to save a plain-text draft, or DM the [Mac bot](docs/bot.md#save-a-mail-draft) `/draft to=lee@example.com ask for a revised timeline`. The bot previews it before saving. Review recipients and send manually in Lark Mail. The connector rejects the Mail send scope.
 
@@ -141,7 +141,7 @@ Add an entry to `~/.codex/config.toml`.
 ```toml
 [mcp_servers.lark-nocli]
 command = "npx"
-args = ["-y", "lark-nocli-assistant@1.0.5", "mcp"]
+args = ["-y", "lark-nocli-assistant@1.1.3", "mcp"]
 
 [mcp_servers.lark-nocli.env]
 LARK_APP_ID = "cli_YOURAPPID"
@@ -157,7 +157,7 @@ Merge this entry into `~/Library/Application Support/Claude/claude_desktop_confi
   "mcpServers": {
     "lark-nocli": {
       "command": "npx",
-      "args": ["-y", "lark-nocli-assistant@1.0.5", "mcp"],
+      "args": ["-y", "lark-nocli-assistant@1.1.3", "mcp"],
       "env": {
         "LARK_APP_ID": "cli_YOURAPPID",
         "LARK_SCOPE_FILE": "/absolute/path/to/lark-scopes.json"
@@ -174,7 +174,7 @@ Run this with your scope file set. Omit the second `--env` argument for the bund
 ```sh
 claude mcp add lark-nocli --transport stdio --scope user \
   --env LARK_APP_ID=cli_YOURAPPID --env LARK_SCOPE_FILE="$LARK_SCOPE_FILE" \
-  -- npx -y lark-nocli-assistant@1.0.5 mcp
+  -- npx -y lark-nocli-assistant@1.1.3 mcp
 ```
 
 Restart the client. Try **“Search Lark Docs and Wiki for a document titled ‘Project Plan’ and show only the matching titles and links.”** Use a title you know you can access.
