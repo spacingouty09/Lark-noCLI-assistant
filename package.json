@@ -1,7 +1,7 @@
 {
   "name": "lark-nocli-assistant",
-  "version": "1.0.5",
-  "description": "Local MCP server for Codex and Claude to work with Lark Docs, Wiki, Drive and chats through a user-authorized internal app.",
+  "version": "1.1.3",
+  "description": "Local MCP server for Lark Docs, Wiki, Drive, chat, Mail, Sheets, Tasks and MindNote using user OAuth in Codex and Claude.",
   "engines": {
     "node": ">=20"
   },
@@ -30,9 +30,20 @@
     "lark-app.cjs",
     "lark_user_scopes.json",
     "lib/*.cjs",
+    "permissions/1.1.1-additions.json",
+    "permissions/1.1.1-user.json",
+    "permissions/1.1.2-additions.json",
+    "permissions/1.1.2-user.json",
+    "permissions/1.1.3-additions.json",
+    "permissions/1.1.3-user.json",
+    "permissions/1.1.3-test-user.json",
     "permissions/catalog.js",
     "permissions/profile.cjs",
-    "docs/*.md",
+    "docs/bot.md",
+    "docs/lark-admin-setup.md",
+    "docs/publishing.md",
+    "docs/tools.md",
+    "docs/troubleshooting.md",
     "CHANGELOG.md"
   ],
   "publishConfig": {

@@ -17,6 +17,7 @@ function readProfile(file, { warn = message => console.error(message) } = {}) {
   }
   if (scopes.tenant.length) warn('Tenant permissions in the export are ignored by this user-only connector.');
   const user = [...new Set(scopes.user)].sort();
+  if (user.includes('mail:user_mailbox.message:send')) throw Error('Email sending is disabled. Remove the Mail send permission from this profile.');
   if (!user.length) throw new Error('Select at least one user permission for the personal connector.');
   if (!user.includes('offline_access')) {
     warn('Warning: LARK_SCOPE_FILE has no offline_access, so each Lark sign-in lasts about 2 hours and cannot refresh.');

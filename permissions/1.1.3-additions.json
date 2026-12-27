@@ -1,0 +1,8 @@
+{
+  "scopes": {
+    "tenant": [],
+    "user": [
+      "mail:user_mailbox:readonly"
+    ]
+  }
+}

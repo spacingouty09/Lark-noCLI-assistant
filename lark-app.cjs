@@ -90,16 +90,24 @@ function buildAppTools({ sdk, z, downloadDir }) {
         let stream;
         let dir;
         try {
-          const response = await client.drive.v1[kind].download(
-            { path: { file_token: args.token } }, sdk.withUserAccessToken(userAccessToken));
-          stream = response.getReadableStream();
+          if (!userAccessToken || !/^[A-Za-z0-9_-]+$/.test(args.token)) throw Error('Invalid file token or missing user session.');
+          // The MCP HTTP adapter unwraps response.data, unlike the default SDK download wrapper.
+          const prefix = kind === 'file' ? 'files' : 'export_tasks/file';
+          const response = await client.request({
+            method: 'GET', url: '/open-apis/drive/v1/' + prefix + '/' + args.token + '/download',
+            responseType: 'stream', maxRedirects: 0, timeout: 60000,
+          }, sdk.withUserAccessToken(userAccessToken));
+          stream = response?.data ?? response;
+          if (typeof stream?.pipe !== 'function') throw Error('No download stream returned by Lark.');
+          if (kind === 'exportTask' && /application\/json/i.test(stream.headers?.['content-type'] || ''))
+            return errorResult({response:{data:stream}});
           await fs.promises.mkdir(downloadDir, { recursive: true, mode: 0o700 });
           dir = await fs.promises.mkdtemp(path.join(downloadDir, 'file-'));
           const target = path.join(dir, safeFilename(args.filename));
           await pipeline(stream, fs.createWriteStream(target, { flags: 'wx', mode: 0o600 }));
           return { content: [{ type: 'text', text: target }] };
         } catch (error) {
-          stream?.destroy();
+          stream?.destroy?.();
           if (dir) await fs.promises.rm(dir, { recursive: true, force: true });
           return errorResult(error);
         }
@@ -155,6 +163,7 @@ async function storeSecret(app, value, service = defaultService) {
 }
 
 async function main(mode = process.argv[2] || 'mcp', prepared) {
+  if (mode === 'bot') return require('./lib/bot.cjs').main(process.argv.slice(3));
   if (['-h', '--help', 'help'].includes(mode) || process.argv[3] === '--help') {
     console.log(require('./lib/setup.cjs').help);
     return;
@@ -199,7 +208,6 @@ async function main(mode = process.argv[2] || 'mcp', prepared) {
   if (mode === 'mcp') keepStdoutForProtocol();
   process.umask(0o077);
   process.chdir(install);
-  process.env.APP_SECRET = secret;
   delete process.env.USER_ACCESS_TOKEN;
   let requested;
   if (process.env.LARK_SCOPE_FILE) {
@@ -212,15 +220,16 @@ async function main(mode = process.argv[2] || 'mcp', prepared) {
   }
   const tools = prepared?.tools || registerAppTools(settings, requested);
   if (!tools.length) throw new Error('No supported tools for this profile. Run check-scopes before sign-in.');
+  if (mode === 'mcp') return require('./lib/session.cjs').serveMcp(settings, secret, tools);
+  process.env.APP_SECRET = secret;
   process.argv = [process.execPath, path.join(pkg, 'cli.js'), mode, '-a', settings.app,
     '-d', settings.domain, '--host', 'localhost', '--port', String(settings.port),
     '--scope', requested.join(' ')];
-  if (mode === 'mcp') process.argv.push('--oauth', '--token-mode', 'user_access_token', '-l', 'en', '-t', tools.join(','));
   require(path.join(pkg, 'cli.js'));
 }
+
+module.exports = { registerAppTools, buildAppTools, toolNames, keepStdoutForProtocol, readTools, writeTools };
 
 if (require.main === module) {
   main().catch(error => { console.error(error.message); process.exitCode = 1; });
 }
-
-module.exports = { registerAppTools, buildAppTools, toolNames, keepStdoutForProtocol, readTools, writeTools };

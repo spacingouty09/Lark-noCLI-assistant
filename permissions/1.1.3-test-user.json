@@ -1,0 +1,18 @@
+{
+  "scopes": {
+    "tenant": [],
+    "user": [
+      "docs:document:copy",
+      "docs:document:export",
+      "drive:drive.metadata:readonly",
+      "drive:file:download",
+      "drive:file:upload",
+      "offline_access",
+      "sheets:spreadsheet:create",
+      "sheets:spreadsheet:read",
+      "sheets:spreadsheet:write_only",
+      "space:document:retrieve",
+      "space:folder:create"
+    ]
+  }
+}

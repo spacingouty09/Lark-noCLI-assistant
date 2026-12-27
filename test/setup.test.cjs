@@ -30,7 +30,7 @@ test('setup uses the system keyring and passes only selected settings to clients
   const text = output.join('\n');
   assert.doesNotMatch(text, /test-input|unrelated-value|sensitive-value/);
   assert.match(text, /localhost:18001\/callback/);
-  const config = JSON.parse(text.slice(text.indexOf('{'))).mcpServers['lark-local'];
+  const config = JSON.parse(text.slice(text.indexOf('{'))).mcpServers['lark-nocli'];
   assert.deepEqual(config.args, ['-y', 'lark-nocli-assistant@' + version, 'mcp']);
   assert.deepEqual(config.env, { LARK_APP_ID: 'cli_example', LARK_SCOPE_FILE: file,
     LARK_DOMAIN: 'https://open.feishu.cn', LARK_OAUTH_PORT: '18001', LARK_READONLY: '1' });

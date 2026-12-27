@@ -68,3 +68,8 @@ test('custom profiles expose only the selected baseline and new capabilities', (
   assert.deepEqual(list(['offline_access']), []);
   assert.deepEqual(list(['ccm:html:publish']), []);
 });
+
+test('custom exports cannot request the Mail send scope',()=>{
+  const file=write('send.json',{user:['mail:user_mailbox.message:send','offline_access'],tenant:[]});
+  assert.throws(()=>readProfile(file),/sending is disabled/);
+});

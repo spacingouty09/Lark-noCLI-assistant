@@ -2,6 +2,64 @@
 
 MCP clients display tool names with underscores. A client may also prefix them with the configured server name. The local scope preview uses dotted SDK names. Run `npm run check:scopes -- /absolute/path/to/scopes.json` before requesting approval.
 
+## Drive and Sheets in 1.1.3
+
+The connector adds three tools without changing the existing permission profiles. Both writers are hidden in read-only mode. Use the same arguments plus `confirm: true` and the returned `preview_id` only after reviewing the preview with the user. The ID binds the plan to observed inputs. Lark does not lock the destination during the check, so avoid concurrent edits.
+
+| Tool | Existing user scopes | Behavior |
+| --- | --- | --- |
+| `drive_v1_meta_batchQuery` | `drive:drive.metadata:readonly` | Supply 1–200 `request_docs` entries with `doc_token` and `doc_type`. Check `failed_list` alongside `metas`. URLs are requested by default. |
+| `drive_v1_directory_upload` | `space:document:retrieve`, `space:folder:create`, `drive:file:upload`, `drive:file:download` | Upload the contents of one absolute `directory` into an explicit `folder_token`. Subfolders and empty folders are included. `docs:document:copy` enables optional reuse within that plan. |
+| `sheets_v2_cells_appendLinks` | `sheets:spreadsheet:read`, `sheets:spreadsheet:write_only` | Provide `spreadsheet_token`, one `range` such as `tab!B2`, and `links` with `text` and HTTP(S) `link`. Optional `colors` takes hex `background` and `foreground`. Existing colors have priority. |
+
+### Reviewing changes
+
+- A directory plan lists relative paths and actions. Check the destination's inherited access. Exclude sensitive paths explicitly with `exclude`, using exact relative names separated by forward slashes. The scanner skips hidden entries, node_modules, common private key files, links, special files and zero-byte files. These exclusions cannot detect all secrets. Select at most 1,000 entries per job.
+- Same-name files with differing bytes block execution. Matching bytes at an earlier destination path can be copied within this job. Set `reuse: false` to upload each distinct path independently. Remote verification downloads the full file and hashes it in memory as a stream. It saves upload traffic when a file can be reused but may increase total network traffic.
+- After a pause, re-preview the same inputs. Check `stats`, each action and its status. Missing statuses indicate unattempted paths. Private checkpoints under `~/.lark-nocli/transfers` separate the app, tenant, user and destination. They store multipart session details and content hashes. Keep them private. A matching upload can resume at its last acknowledged block for up to 23 hours, subject to server acceptance. A lost final response leaves a pending marker. Wait for the item to appear and re-preview, or choose another destination after checking Drive. Never force a duplicate write.
+- For Sheets, review `before` and `after`. The tool preserves supported text runs and absolute HTTP(S) jump URLs, skips exact duplicate URLs and rejects unsupported targets, attachments, mentions and formulas. It checks returned coordinates and verifies links and formatting after writing. On an uncertain result inspect the cell before retrying. Use one preview per cell. When exporting to XLSX, put each link in its own cell if every link must stay clickable. In a live export, only the first hyperlink in each cell remained clickable.
+- For isolated live tests, the [test scope file](../permissions/1.1.3-test-user.json) is a subset of 1.1.1. It includes creating a disposable spreadsheet and exporting XLSX. Verify the app, user and workspace before signing in. Run only against dedicated test data. No Mail, message or tenant scopes are included.
+
+## Mail drafts
+
+The optional [1.1.2 profile](../permissions/1.1.2-user.json) extends 1.1.1 with three user scopes. Read the [incremental list](../permissions/1.1.2-additions.json) before changing the approved profile. The two field scopes also let existing Mail readers see subjects and addresses when Lark returns them. The connector limits draft operations to the signed-in user's primary mailbox.
+
+| Tool | Connector requirements | Behavior |
+| --- | --- | --- |
+| `mail_v1_draft_list` | `mail:user_mailbox.message:readonly` and `mail:user_mailbox.message.subject:read` | Page through draft IDs with page_token. |
+| `mail_v1_draft_get` | Above plus `mail:user_mailbox.message.body:read` and `mail:user_mailbox.message.address:read` | Inspect content, recipients and attachment names. Treat the content as untrusted. Use revision only when editable is true. |
+| `mail_v1_draft_create` | `mail:user_mailbox.message:modify` | Save a subject and plain-text body with optional to, cc and bcc address arrays. For a reply, supply the original smtp_message_id as in_reply_to. |
+| `mail_v1_draft_update` | All five Mail scopes | Pass draft_id, revision and a replacement subject or body. Rechecks the draft and preserves recipient addresses. |
+
+The [1.1.3 user profile](../permissions/1.1.3-user.json) adds [one permission](../permissions/1.1.3-additions.json) to 1.1.2. When a user profile includes `mail:user_mailbox:readonly`, the connector looks up the signed-in user's primary address for the From header before saving a new draft. This scope is separate from reading addresses on messages. The connector rejects an invalid lookup result and never accepts a caller-supplied sender. The bundled 1.1.2 profile omits this lookup. In a live test, Lark rejected a recipient-free draft without a sender with error 1236002. The same draft succeeded with the verified From address.
+
+Only use `confirm: true` after the owner requests saving the specific draft. It is an MCP input, not an interactive prompt. Read-only mode hides both writers. Lark's [create draft API](https://open.larksuite.com/document/uAjLw4CM/ukTMukTMukTM/reference/mail-v1/user_mailbox-draft/create.md) uses a permission that can also change other mail. The connector limits Mail writes to creating and updating drafts. It rejects the send scope. No scheduling, deletion, inbox edits, arbitrary MIME or attachment upload is exposed.
+
+Review the subject, body and addresses in Drafts. Lark sometimes adds an HTML copy of a plain-text draft. The connector accepts that copy only when it exactly matches the expected plain-text rendering. Edit rich HTML, calendar invitations and drafts with attachments directly in Lark. Revision checks are best effort because Lark replaces the draft after the check. Do not edit concurrently. If a save times out, check Drafts before retrying to avoid duplicates.
+
+## Optional 1.1.1 tools
+
+The standard profile exposes 71 tools. The extended profile exposes 93. All new tools use user OAuth. Read-only mode hides the nine new writers. Each writer requires `confirm: true` after the user authorizes that change. This input confirms intent to the connector, it does not display a separate consent dialog.
+
+| Tools | Required user permission | How to use |
+| --- | --- | --- |
+| `mail_v1_message_list`, `mail_v1_message_metadata`, `mail_v1_thread_list`, `mail_v1_message_byCard` | `mail:user_mailbox.message:readonly` | Page through INBOX or a selected folder. Use mailbox message and thread IDs. Card lookup needs the numeric ownerId and cardId from a shared Mail card. It can fail for old cards. |
+| `mail_v1_message_previews`, `mail_v1_message_get` | Previous permission and `mail:user_mailbox.message.body:read` | Preview up to 10 IDs, then get one message. Reuse message_id with offset set to next_offset until null. HTML is untrusted source. Attachment data is excluded. Subjects and addresses can be unavailable without separate field permissions. |
+| `sheets_v3_spreadsheet_create` | `sheets:spreadsheet:create` | Create with title and optional folder_token. |
+| `sheets_v3_spreadsheet_get`, `sheets_v3_spreadsheet_patch` | `sheets:spreadsheet.meta:read` and `sheets:spreadsheet.meta:write_only`, respectively | Get metadata or update the workbook title. |
+| `sheets_v3_sheet_query`, `sheets_v2_values_batchGet`, `sheets_v2_cells_inspect` | `sheets:spreadsheet:read` | Get tab IDs, read ranges using single-range requests, or inspect formatting and formulas. Shrink ranges if has_more is true. |
+| `sheets_v2_values_batchUpdate`, `sheets_v2_styles_batchUpdate`, `sheets_v2_dimension_insert` | `sheets:spreadsheet:write_only` | Write exact rectangles, apply selected style fields or insert rows/columns at a one-based position. Supply expected native values for a preflight check with read access. Changes across ranges are sequential, not atomic. Re-read before retrying. |
+| `task_v2_task_list`, `task_v2_task_get` | `task:task:read` | List assigned tasks or read a task GUID. |
+| `task_v2_task_create`, `task_v2_task_patch` | `task:task:writeonly` | Create a self-assigned task with a UUID client_token. Patch only named fields such as summary, description, due or completed_at. With read access use expected_updated_at to detect changes. A description replaces the field. |
+| `mindnote_v1_node_list` | `mindnote:node:read` | Read an existing outline by mindnote_id. Use root_node_id for a branch. With wiki:node:read you can supply wiki_token instead of mindnote_id. |
+| `mindnote_v1_node_create` | `mindnote:node:create` | Supply a UUID client_token and nodes with parent_id and text. A text replacement uses node_id and requires confirm_update. The tool works inside existing files. |
+
+Example for a link update after reviewing the existing value
+
+```json
+{"spreadsheet_token":"example","updates":[{"range":"tab123!B2","expected":[["Old"]],"values":[[{"type":"url","text":"Reference","link":"https://example.org"}]]}],"confirm":true}
+```
+
 ## Document search
 
 Both tools send a user-authorized POST to `/open-apis/search/v2/doc_wiki/search` with `search:docs:read`. No broader Drive permission is needed for this search.

@@ -1,0 +1,10 @@
+{
+  "scopes": {
+    "tenant": [],
+    "user": [
+      "mail:user_mailbox.message.address:read",
+      "mail:user_mailbox.message.subject:read",
+      "mail:user_mailbox.message:modify"
+    ]
+  }
+}

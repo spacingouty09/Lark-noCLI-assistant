@@ -19,6 +19,26 @@
 
 企业决定应用可以申请哪些权限，你用自己的账号授权。每次访问文档、文件或聊天记录时，Lark 还会检查你对相应内容的访问权限。连接器使用用户身份，无需把机器人逐个拉进群聊。
 
+## 可选的 Mac 私聊机器人
+
+[配置 Codex 机器人](docs/bot.md#中文速览)后，可以私聊机器人，或在群聊、文档评论中 @ 它。所有结果只发回本人私聊。此功能使用独立的本机后台服务和应用事件，机器人需加入相应群聊才能接收群内提及。群聊和评论仅开放基础只读工具。私聊可按授权读取邮件、表格、任务和思维笔记，并确认任务修改。当前预览版请使用固定目录中的源码，下方 npm 示例仍使用已发布的 MCP 版本。
+
+### 1.1.3 本地预览版
+
+[1.1.3 完整配置](permissions/1.1.3-user.json)在 1.1.2 基础上仅[新增一项用户权限](permissions/1.1.3-additions.json) `mail:user_mailbox:readonly`。保存草稿时，连接器读取当前用户的主邮箱地址并填入发件人栏。发信功能仍禁用。管理员批准后，使用完整配置重新登录。默认权限配置保持不变。
+
+[目录上传与续传、批量查询文件信息、同格追加多条链接](docs/tools.md#drive-and-sheets-in-113)均沿用已有用户权限。已在独立测试工作区验证。请先使用专用测试账号和临时文件。写入前需核对预览，目录上传会下载文件比对内容，可能增加网络流量。
+
+### 1.1.2 权限配置与邮件草稿
+
+[1.1.2 完整配置](permissions/1.1.2-user.json)在当前源码中提供 97 个工具，新增[草稿列表、读取、创建和编辑](docs/tools.md#mail-drafts)。相对 1.1.1，[新增三项用户权限](permissions/1.1.2-additions.json)用于读取邮件主题、地址字段和保存草稿。管理员批准后需重新进行个人授权。默认权限配置保持不变。
+
+可请 Codex 保存纯文本草稿，也可以私聊[机器人](docs/bot.md#中文速览)发送 `/draft to=lee@example.com 询问最新进度`，核对预览后再确认保存。连接器拒绝申请发信权限。请在 Lark 邮箱中检查收件人并手动发送。
+
+### 1.1.1 可选工具
+
+[扩展授权配置](permissions/1.1.1-user.json)在默认 71 项工具基础上新增 22 项工具，支持读取邮件正文、读写电子表格、查看和创建思维笔记节点以及查看、创建和更新任务。[11 项增量权限](permissions/1.1.1-additions.json)用于比对。请在审批和个人授权后使用完整配置登录，或仅导出已获批的权限。详见[工具说明](docs/tools.md#optional-111-tools)。
+
 ## 支持的功能
 
 | 类别 | 可以执行的操作 |
@@ -129,23 +149,23 @@ npx lark-nocli-assistant setup
 将以下配置添加到 `~/.codex/config.toml`。
 
 ```toml
-[mcp_servers.lark-local]
+[mcp_servers.lark-nocli]
 command = "npx"
 args = ["-y", "lark-nocli-assistant@1.0.5", "mcp"]
 
-[mcp_servers.lark-local.env]
+[mcp_servers.lark-nocli.env]
 LARK_APP_ID = "cli_YOURAPPID"
 LARK_SCOPE_FILE = "/absolute/path/to/lark-scopes.json"
 ```
 
 ### Claude Desktop
 
-在 macOS 上，将以下配置合并到 `~/Library/Application Support/Claude/claude_desktop_config.json`。如果已有 `mcpServers`，只需在其中添加 `lark-local`，保留其他服务器配置。
+在 macOS 上，将以下配置合并到 `~/Library/Application Support/Claude/claude_desktop_config.json`。如果已有 `mcpServers`，只需在其中添加 `lark-nocli`，保留其他服务器配置。
 
 ```json
 {
   "mcpServers": {
-    "lark-local": {
+    "lark-nocli": {
       "command": "npx",
       "args": ["-y", "lark-nocli-assistant@1.0.5", "mcp"],
       "env": {
@@ -162,7 +182,7 @@ LARK_SCOPE_FILE = "/absolute/path/to/lark-scopes.json"
 在已设置权限文件路径的终端中运行以下命令。如果使用内置权限配置，请省略第二个 `--env` 参数及其对应的值。
 
 ```sh
-claude mcp add lark-local --transport stdio --scope user \
+claude mcp add lark-nocli --transport stdio --scope user \
   --env LARK_APP_ID=cli_YOURAPPID --env LARK_SCOPE_FILE="$LARK_SCOPE_FILE" \
   -- npx -y lark-nocli-assistant@1.0.5 mcp
 ```
