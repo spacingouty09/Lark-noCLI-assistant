@@ -119,11 +119,11 @@ Use the snippets printed by setup. They pin the connector version and include yo
 Add an entry to `~/.codex/config.toml`.
 
 ```toml
-[mcp_servers.lark-local]
+[mcp_servers.lark-nocli]
 command = "npx"
 args = ["-y", "lark-nocli-assistant@1.0.5", "mcp"]
 
-[mcp_servers.lark-local.env]
+[mcp_servers.lark-nocli.env]
 LARK_APP_ID = "cli_YOURAPPID"
 LARK_SCOPE_FILE = "/absolute/path/to/lark-scopes.json"
 ```
@@ -135,7 +135,7 @@ Merge this entry into `~/Library/Application Support/Claude/claude_desktop_confi
 ```json
 {
   "mcpServers": {
-    "lark-local": {
+    "lark-nocli": {
       "command": "npx",
       "args": ["-y", "lark-nocli-assistant@1.0.5", "mcp"],
       "env": {
@@ -152,7 +152,7 @@ Merge this entry into `~/Library/Application Support/Claude/claude_desktop_confi
 Run this with your scope file set. Omit the second `--env` argument for the bundled profile.
 
 ```sh
-claude mcp add lark-local --transport stdio --scope user \
+claude mcp add lark-nocli --transport stdio --scope user \
   --env LARK_APP_ID=cli_YOURAPPID --env LARK_SCOPE_FILE="$LARK_SCOPE_FILE" \
   -- npx -y lark-nocli-assistant@1.0.5 mcp
 ```

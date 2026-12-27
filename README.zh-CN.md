@@ -129,23 +129,23 @@ npx lark-nocli-assistant setup
 将以下配置添加到 `~/.codex/config.toml`。
 
 ```toml
-[mcp_servers.lark-local]
+[mcp_servers.lark-nocli]
 command = "npx"
 args = ["-y", "lark-nocli-assistant@1.0.5", "mcp"]
 
-[mcp_servers.lark-local.env]
+[mcp_servers.lark-nocli.env]
 LARK_APP_ID = "cli_YOURAPPID"
 LARK_SCOPE_FILE = "/absolute/path/to/lark-scopes.json"
 ```
 
 ### Claude Desktop
 
-在 macOS 上，将以下配置合并到 `~/Library/Application Support/Claude/claude_desktop_config.json`。如果已有 `mcpServers`，只需在其中添加 `lark-local`，保留其他服务器配置。
+在 macOS 上，将以下配置合并到 `~/Library/Application Support/Claude/claude_desktop_config.json`。如果已有 `mcpServers`，只需在其中添加 `lark-nocli`，保留其他服务器配置。
 
 ```json
 {
   "mcpServers": {
-    "lark-local": {
+    "lark-nocli": {
       "command": "npx",
       "args": ["-y", "lark-nocli-assistant@1.0.5", "mcp"],
       "env": {
@@ -162,7 +162,7 @@ LARK_SCOPE_FILE = "/absolute/path/to/lark-scopes.json"
 在已设置权限文件路径的终端中运行以下命令。如果使用内置权限配置，请省略第二个 `--env` 参数及其对应的值。
 
 ```sh
-claude mcp add lark-local --transport stdio --scope user \
+claude mcp add lark-nocli --transport stdio --scope user \
   --env LARK_APP_ID=cli_YOURAPPID --env LARK_SCOPE_FILE="$LARK_SCOPE_FILE" \
   -- npx -y lark-nocli-assistant@1.0.5 mcp
 ```

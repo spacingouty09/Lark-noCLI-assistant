@@ -39,7 +39,7 @@ try {
   const preview = run('setup', '--dry-run');
   assert.ok(preview.includes(name + '@' + version));
   assert.match(preview, /69 tools/);
-  assert.match(preview, /mcp_servers\.lark-local/);
+  assert.match(preview, /mcp_servers\.lark-nocli/);
   assert.match(preview, /"mcpServers"/);
   fs.writeFileSync(path.join(sandbox, 'scopes.json'), JSON.stringify({
     scopes: { user: ['search:docs:read', 'offline_access'], tenant: [] },
