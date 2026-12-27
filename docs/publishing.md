@@ -17,7 +17,13 @@ No npm token belongs in GitHub secrets, workflow files or the checkout. The publ
 
 ## Subsequent releases
 
-1. Update the changelog and bump the connector version with `npm version patch --no-git-tag-version` (or choose the appropriate minor or major bump). Commit both npm manifests along with the changes. Wait for [CI](https://github.com/spacingouty09/Lark-noCLI-assistant/actions/workflows/ci.yml) to pass.
-2. Publish a [GitHub Release](https://github.com/spacingouty09/Lark-noCLI-assistant/releases/new) from the reviewed commit with a tag matching the package version, such as `v1.0.6`. Include upgrade steps and permission changes. Drafts and prereleases do not publish to npm.
-3. Check [Publish to npm](https://github.com/spacingouty09/Lark-noCLI-assistant/actions/workflows/publish.yml). It validates the tag and version, repeats the tests, then publishes the tested archive. Only the publishing job can request an identity token.
-4. Verify `npm view lark-nocli-assistant version` and `npx -y lark-nocli-assistant@1.0.6 setup --dry-run` with the new version. A version already on npm cannot be overwritten. For a transient failure, rerun the workflow on the same release after checking the registry. For a code fix, publish a new version.
+Merging a ready version into `main` publishes it to npm and creates the GitHub Release. Do not create the release by hand.
+
+1. Bump the version with `npm version patch --no-git-tag-version` (or choose the appropriate minor or major bump). Commit both npm manifests.
+2. Change the pinned version in the examples in `README.md` and `README.zh-CN.md`.
+3. Write the changelog section. Keep a label such as `## 1.1.4 (local preview)` while the work is unfinished. That version is never published, even on `main`. Remove the label when it is ready: `## 1.1.4`. The section becomes the release notes, so include upgrade steps and permission changes.
+4. Merge into `main` after [CI](https://github.com/spacingouty09/Lark-noCLI-assistant/actions/workflows/ci.yml) passes. This is the final approval. A version on npm cannot be overwritten.
+5. Check [Publish to npm](https://github.com/spacingouty09/Lark-noCLI-assistant/actions/workflows/publish.yml). The first job explains its decision. It stops if the version is older than the one on npm or a README names another version. It then repeats the tests and publishes the tested archive. Only the publishing job can request an identity token.
+6. Verify `npm view lark-nocli-assistant version` and `npx -y lark-nocli-assistant@VERSION setup --dry-run`.
+
+Merges that keep the version do nothing. For a transient failure, rerun the failed workflow run. If npm has the package but the GitHub Release is missing, the rerun creates only the release. For a code fix, publish a new version.
