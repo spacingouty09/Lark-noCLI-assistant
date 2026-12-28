@@ -85,7 +85,7 @@ flowchart TD
     G --> H[Connect Codex or Claude]
 ```
 
-If the app is already released with the permissions you need, [sign in](#submit-and-sign-in) and [configure your client](#configure-the-clients). For an existing installation, check the [changelog](CHANGELOG.md) for permission changes before upgrading.
+If the app is already released with the permissions you need, [sign in](#submit-and-sign-in) and [configure your client](#configure-the-clients). For an existing installation, check [permissions by version](docs/permissions.md) before upgrading.
 
 ## Choose permissions before admin review
 

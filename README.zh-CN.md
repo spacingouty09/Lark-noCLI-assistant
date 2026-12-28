@@ -122,7 +122,7 @@ npx lark-nocli-assistant check-scopes "$LARK_SCOPE_FILE"
 
 在开发者后台导入 [lark_user_scopes.json](lark_user_scopes.json)，再单独启用 `offline_access`。使用内置配置时，请勿设置 `LARK_SCOPE_FILE`。如果之前在同一终端中设置过该变量，可在 Bash 或 zsh 中运行 `unset LARK_SCOPE_FILE`。
 
-请参阅[权限与工具对照表](docs/tools.md#permission-map)了解各项权限的用途。如需隐藏写入工具，可设置 `LARK_READONLY=1`。
+请参阅[权限与工具对照表](docs/tools.md#permission-map)了解各项权限的用途，各版本所需权限见[版本权限记录](docs/permissions.md)。如需隐藏写入工具，可设置 `LARK_READONLY=1`。
 
 ## 提交审批与登录授权
 
