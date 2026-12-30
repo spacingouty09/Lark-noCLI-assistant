@@ -2,6 +2,18 @@
 
 GitHub Releases track connector versions. The public npm registry serves `npx lark-nocli-assistant setup`. Lark app approvals are separate. Update the app only when a change requires new permissions or other console settings.
 
+## Version numbers
+
+Versions are `a.b.c`. This applies from 1.1.4.
+
+| Part | Raise it for | Command |
+| --- | --- | --- |
+| `a` | A large change to the structure or design | `npm version major --no-git-tag-version` |
+| `b` | A change to the permission set, which needs a new request to the Lark admin | `npm version minor --no-git-tag-version` |
+| `c` | Smaller changes, including new tools that use permissions already in the profiles | `npm version patch --no-git-tag-version` |
+
+If a release has several kinds of change, use the highest one. The parts after it go back to 0.
+
 ## First publication
 
 1. Confirm the package name is available and sign in to the intended npm owner account with two-factor authentication. Use Node 24 and npm 11.15 or newer for `npm trust`.
@@ -19,7 +31,7 @@ No npm token belongs in GitHub secrets, workflow files or the checkout. The publ
 
 Merging a ready version into `main` publishes it to npm and creates the GitHub Release. Do not create the release by hand.
 
-1. Bump the version with `npm version patch --no-git-tag-version` (or choose the appropriate minor or major bump). Commit both npm manifests.
+1. Bump the version by the [rule above](#version-numbers). Commit both npm manifests.
 2. Change the pinned version in the examples in `README.md` and `README.zh-CN.md`.
 3. Write the changelog section. Keep a label such as `## 1.1.4 (local preview)` while the work is unfinished. That version is never published, even on `main`. Remove the label when it is ready: `## 1.1.4`. The section becomes the release notes, so include upgrade steps and permission changes.
 4. Merge into `main` after [CI](https://github.com/spacingouty09/Lark-noCLI-assistant/actions/workflows/ci.yml) passes. This is the final approval. A version on npm cannot be overwritten.
