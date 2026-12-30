@@ -44,9 +44,9 @@ try {
   assert.ok(preview.includes(name + '@' + version));
   assert.match(preview, /71 tools/);
   const extended = path.join(sandbox, 'node_modules', name, 'permissions/1.1.1-user.json');
-  assert.equal(JSON.parse(run('check-scopes', extended)).tool_count, 96);
+  assert.equal(JSON.parse(run('check-scopes', extended)).tool_count, 97);
   const drafts = JSON.parse(run('check-scopes', path.join(path.dirname(extended), '1.1.2-user.json')));
-  assert.equal(drafts.tool_count, 100);
+  assert.equal(drafts.tool_count, 101);
   const profiles = path.dirname(extended);
   const added = require(path.join(profiles, '1.1.3-additions.json')).scopes;
   assert.deepEqual(added, {tenant: [], user: ['mail:user_mailbox:readonly']});
@@ -54,7 +54,7 @@ try {
   assert.deepEqual(require(latest).scopes, {tenant: [], user: [...drafts.user_scopes, ...added.user].sort()});
   const mailbox = JSON.parse(run('check-scopes', latest));
   assert.deepEqual(mailbox.tools, drafts.tools);
-  assert.equal(mailbox.tool_count, 100);
+  assert.equal(mailbox.tool_count, 101);
   const isolated = JSON.parse(run('check-scopes', path.join(path.dirname(extended), '1.1.3-test-user.json')));
   assert.ok(isolated.user_scopes.every(scope => drafts.user_scopes.includes(scope)));
   for (const name of ['drive.v1.meta.batchQuery', 'drive.v1.directory.upload', 'sheets.v2.cells.appendLinks'])
