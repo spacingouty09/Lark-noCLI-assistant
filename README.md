@@ -33,13 +33,13 @@ The [1.1.3 profile](permissions/1.1.3-user.json) adds [one user permission](perm
 
 ## Email drafts with the 1.1.2 profile
 
-The [1.1.2 profile](permissions/1.1.2-user.json) adds four [draft tools](docs/tools.md#mail-drafts) for a total of 101. Compare the [three additional user permissions](permissions/1.1.2-additions.json) with your approved 1.1.1 profile. Use this profile only after admin approval and a new personal sign-in. The default profile is unchanged.
+The [1.1.2 profile](permissions/1.1.2-user.json) adds four [draft tools](docs/tools.md#mail-drafts) for a total of 158 in the 1.1.4 preview. Compare the [three additional user permissions](permissions/1.1.2-additions.json) with your approved 1.1.1 profile. Use this profile only after admin approval and a new personal sign-in. The default profile is unchanged.
 
 Ask Codex to save a plain-text draft, or DM the [Mac bot](docs/bot.md#save-a-mail-draft) `/draft to=lee@example.com ask for a revised timeline`. The bot previews it before saving. Review recipients and send manually in Lark Mail. The connector rejects the Mail send scope.
 
 ## Optional 1.1.1 tools
 
-The [extended profile](permissions/1.1.1-user.json) adds 26 tools for Lark Mail, Sheets, Tasks and MindNote to the 71 standard tools. Use the [11 additions](permissions/1.1.1-additions.json) to compare with the standard permissions. Use the complete profile for sign-in only after review and consent. For fewer permissions, export your approved user scopes instead. See the [tool guide](docs/tools.md#optional-111-tools) for examples, write safeguards and limitations.
+The [extended profile](permissions/1.1.1-user.json) adds 57 tools for Lark Mail, Sheets, Tasks and MindNote to the 94 standard tools in the 1.1.4 preview. Use the [11 additions](permissions/1.1.1-additions.json) to compare with the standard permissions. Use the complete profile for sign-in only after review and consent. For fewer permissions, export your approved user scopes instead. See the [tool guide](docs/tools.md#optional-111-tools) for examples, write safeguards and limitations.
 
 ## What you can do
 
@@ -189,6 +189,7 @@ Restart the client. Try **“Search Lark Docs and Wiki for a document titled ‘
 | `LARK_OAUTH_PORT` | `16387` | Local sign-in callback port. |
 | `LARK_DOWNLOAD_DIR` | `~/Documents/Codex/Lark Downloads` | Each file download gets a new private directory. |
 | `LARK_READONLY` | `0` | Set to `1` to hide write tools. Search, reading, conversion, exports and downloads remain available. This does not revoke granted permissions. |
+| `LARK_TOOL_GROUPS` | All | From 1.1.4. Comma-separated areas to show, such as `docs,sheets,mail`. See [the groups](docs/tools.md#showing-fewer-tools). |
 
 ## Compatibility
 

@@ -7,7 +7,13 @@ This file tracks changes to the connector and its bundled Lark permissions. For 
 - Added `sheets_v2_sheet_create`, which adds an empty tab to an existing spreadsheet. It goes last unless you give a position, rejects a name already in use and returns the new sheet ID.
 - Added `sheets_v2_sheet_update`, which renames, moves, hides or shows an existing tab, and `sheets_v2_sheet_copy`, which duplicates a tab in the same spreadsheet. Neither can delete a tab.
 - Added `sheets_v2_dropdown_set`, which puts a single or multiple choice dropdown on a range without changing cell values. `sheets_v2_values_batchUpdate` now also writes several dropdown options into one cell with `{"type":"multipleValue","values":["A","B"]}`.
-- The tab and dropdown tools use the existing `sheets:spreadsheet:read` and `sheets:spreadsheet:write_only` permissions, so no new approval is expected. This has not been confirmed against Lark yet. The 1.1.1 profile now enables 97 tools, and 1.1.2 or 1.1.3 enables 101.
+- The tab and dropdown tools use the existing `sheets:spreadsheet:read` and `sheets:spreadsheet:write_only` permissions, so no new approval is expected. This has not been confirmed against Lark yet. 
+- Added the 57 other tools that the existing permissions allow, so no permission is left partly used. They cover Sheets layout, objects and history, partial Doc reading and editing, Drive versions and renaming, chat lookups, Mail search and organizing, and Task search and subtasks. See the [full list](docs/tools.md#full-set-of-tools-per-permission). Tested with simulated responses only.
+- `sheets_v2_styles_batchUpdate` now sets font, number format, alignment, wrapping and borders. `sheets_v2_cells_inspect` can include conditional formatting colors. `board_v1_whiteboardNode_createDiagram` accepts SVG.
+- **Mail behavior change:** with the Modify email permission the connector can now also label, archive, move and mark mail, and save labels and templates. It still cannot send, trash or delete.
+- Added a list of every permission with all of its tools, and a test that fails when a new permission arrives without them. Tools that delete, send, invite or roll back stay out until the owner decides.
+- Added the optional `LARK_TOOL_GROUPS` setting to show only some areas, such as `docs,sheets`.
+- The default profile now enables 94 tools, 1.1.1 enables 151, and 1.1.2 or 1.1.3 enables 158. No new permission is requested.
 
 ## 1.1.3
 

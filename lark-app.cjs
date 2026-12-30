@@ -6,7 +6,7 @@ const path = require('node:path');
 const util = require('node:util');
 const { createRequire } = require('node:module');
 const { pipeline } = require('node:stream/promises');
-const { readSettings } = require('./lib/settings.cjs');
+const { readSettings, inGroups } = require('./lib/settings.cjs');
 const { errorResult, repeatParams, safeFilename } = require('./lib/tool-helpers.cjs');
 
 const install = __dirname;
@@ -142,7 +142,7 @@ function registerAppTools(settings, requested) {
     else AllTools[index] = tool;
   }
   custom.push(...extra);
-  return toolNames(custom, settings.readOnly, requested);
+  return toolNames(custom, settings.readOnly, requested).filter(name => inGroups(name, settings.groups));
 }
 
 // In MCP mode stdout carries the protocol. The Lark SDK logs with console.log/info,
@@ -185,9 +185,9 @@ async function main(mode = process.argv[2] || 'mcp', prepared) {
     const file = process.argv[3] || process.env.LARK_SCOPE_FILE;
     if (!file) throw new Error('Provide the path to a Lark scope export.');
     const scopes = require('./permissions/profile.cjs').readProfile(path.resolve(file));
-    const { parseFlag } = require('./lib/settings.cjs');
+    const { parseFlag, parseGroups } = require('./lib/settings.cjs');
     const readOnly = parseFlag('LARK_READONLY', process.env.LARK_READONLY);
-    const tools = registerAppTools({ readOnly }, scopes);
+    const tools = registerAppTools({ readOnly, groups: parseGroups(process.env.LARK_TOOL_GROUPS) }, scopes);
     const bundled = new Set(['offline_access', ...require('./lark_user_scopes.json').scopes.user]);
     console.log(JSON.stringify({ user_scopes: scopes, read_only: readOnly, tool_count: tools.length,
       tools: tools.sort(), outside_bundled_profile: scopes.filter(s => !bundled.has(s)) }, null, 2));
