@@ -165,7 +165,7 @@ test('MCP transport exposes exactly four draft tools and can only save to the ow
   await Promise.all([client.connect(left),server.connect(right)]);
   t.after(()=>client.close());
   const names=(await client.listTools()).tools.map(t=>t.name);
-  assert.equal(names.length,98);
+  assert.equal(names.length,100);
   assert.deepEqual(names.filter(n=>n.startsWith('mail_v1_draft_')).sort(),
     ['create','get','list','update'].map(n=>'mail_v1_draft_'+n));
   const result=await client.callTool({name:'mail_v1_draft_create',arguments:input});

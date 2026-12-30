@@ -28,10 +28,10 @@ function fixture(name, ...responses) {
 const confirm = true;
 const client_token = '875aad72-8c8d-4723-9d15-19ed0d5895b0';
 const book = {spreadsheet_token:'sheet_1'};
-test('11 additions map to 23 user tools. No default, read-only or bot write expansion',()=>{
+test('11 additions map to 25 user tools. No default, read-only or bot write expansion',()=>{
   assert.equal(added.length,11);
-  assert.equal(all.length,23);
-  assert.equal(registerAppTools({readOnly:false},profile).length,94);
+  assert.equal(all.length,25);
+  assert.equal(registerAppTools({readOnly:false},profile).length,96);
   assert.equal(registerAppTools({readOnly:false},require('../lark_user_scopes.json').scopes.user).length,71);
   for(const s of added) assert.ok(tools(added.filter(scope=>scope!==s)).length < all.length,s);
   const safe=tools(added,true).map(t=>t.name);
@@ -137,7 +137,7 @@ test('tab creation appends by default, rejects reused names and reads the new ta
   const t=fixture(name,{sheets:[first]},{},{sheets:[first,added]});
   const args={...book,title:'New',confirm};
   assert.ok((await t.run({...args,confirm:undefined})).error);
-  assert.deepEqual((await t.run(args)).data,{sheet_id:'b',title:'New',position:2});
+  assert.deepEqual((await t.run(args)).data,{sheet_id:'b',title:'New',position:2,hidden:false});
   assert.deepEqual(t.calls.map(c=>c.method),['GET','POST','GET']);
   assert.equal(t.calls[1].url,'/open-apis/sheets/v2/spreadsheets/sheet_1/sheets_batch_update');
   assert.deepEqual(t.calls[1].data,{requests:[{addSheet:{properties:{title:'New',index:1}}}]});
@@ -151,6 +151,45 @@ test('tab creation appends by default, rejects reused names and reads the new ta
   }
   const lost=fixture(name,{sheets:[first]},{},{sheets:[first]});
   assert.match((await lost.run(args)).data.msg,/List tabs before retrying/);
+});
+test('tab updates send only changed fields, verify the result and leave other tabs alone',async()=>{
+  const name='sheets.v2.sheet.update';
+  const tabs=[{sheet_id:'a',title:'One',index:0},{sheet_id:'b',title:'Two',index:1}];
+  const moved=[{...tabs[1],index:0},{...tabs[0],title:'First',index:1}];
+  const args={...book,sheet_id:'a',confirm};
+  const t=fixture(name,{sheets:tabs},{},{sheets:moved});
+  assert.deepEqual((await t.run({...args,title:'First',position:2,hidden:false})).data,
+    {sheet_id:'a',title:'First',position:2,hidden:false,changed:true});
+  assert.equal(t.calls[1].url,'/open-apis/sheets/v2/spreadsheets/sheet_1/sheets_batch_update');
+  assert.deepEqual(t.calls[1].data,{requests:[{updateSheet:{properties:{sheetId:'a',title:'First',index:1}}}]});
+  const hide=fixture(name,{sheets:tabs},{},{sheets:[{...tabs[0],hidden:true},tabs[1]]});
+  assert.equal((await hide.run({...args,hidden:true})).data.hidden,true);
+  assert.deepEqual(hide.calls[1].data.requests[0].updateSheet.properties,{sheetId:'a',hidden:true});
+  const same=fixture(name,{sheets:tabs});
+  assert.equal((await same.run({...args,title:'One',position:1})).data.changed,false);
+  assert.equal(same.calls.length,1);
+  for (const [bad,list=tabs] of [[{title:'two'}],[{position:3}],[{sheet_id:'c',title:'X'}],
+    [{hidden:true},[tabs[0],{...tabs[1],hidden:true}]]]) {
+    const r=fixture(name,{sheets:list});
+    assert.ok((await r.run({...args,...bad})).error);
+    assert.equal(r.calls.length,1);
+  }
+  assert.ok((await fixture(name).run(args)).error);
+  const off=fixture(name,{sheets:tabs},{},{sheets:tabs});
+  assert.match((await off.run({...args,position:2})).data.msg,/now .*"position":1.*Review before retrying/);
+});
+test('tab copies need an existing source and an unused name',async()=>{
+  const name='sheets.v2.sheet.copy';
+  const tabs=[{sheet_id:'a',title:'One',index:0}];
+  const args={...book,sheet_id:'a',title:'One copy',confirm};
+  const t=fixture(name,{sheets:tabs},{},{sheets:[...tabs,{sheet_id:'n',title:'One copy',index:1}]});
+  assert.deepEqual((await t.run(args)).data,{sheet_id:'n',title:'One copy',position:2,hidden:false});
+  assert.deepEqual(t.calls[1].data,{requests:[{copySheet:{source:{sheetId:'a'},destination:{title:'One copy'}}}]});
+  for (const bad of [{sheet_id:'c'},{title:'one'}]) {
+    const r=fixture(name,{sheets:tabs});
+    assert.ok((await r.run({...args,...bad})).error);
+    assert.equal(r.calls.length,1);
+  }
 });
 test('mindnote subtree follows IDs and replacements require separate confirmation',async()=>{
   const nodes=[{node_id:'b',parent_id:'a'},{node_id:'a'},{node_id:'c'}];
