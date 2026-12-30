@@ -4,7 +4,8 @@
 // When a permission is added, list every Lark function it allows and build them together:
 //   1. Look the permission up in Lark's own CLI (npx @larksuite/cli schema, field _meta.scopes) and API docs.
 //   2. Build a tool for each function that has none, or extend an existing tool.
-//   3. Put functions that delete, send, invite or roll back under ask. Build them only after the owner agrees.
+//   3. Put functions that delete, recall, invite or roll back in lib/guarded-tools.cjs, so the user must type "confirmed".
+//      Ask the owner first about anything that sends messages or email.
 //   4. Add the permission here. test/coverage.test.cjs fails until this list matches the code.
 // Last reviewed against @larksuite/cli 1.0.102.
 module.exports = {
@@ -124,18 +125,17 @@ module.exports = {
   'docx:document:readonly': {
     tools: [
       'board.document.updateDiagram', 'ccm.html.download', 'ccm.html.publish', 'docx.document.createFilled',
-      'docx.document.edit', 'docx.document.history', 'docx.document.read', 'docx.document.setCover',
-      'docx.user.changes', 'docx.user.mentions', 'docx.user.watch', 'docx.v1.document.get',
+      'docx.document.deleteBlocks', 'docx.document.deleteCover', 'docx.document.edit', 'docx.document.history',
+      'docx.document.overwrite', 'docx.document.read', 'docx.document.restore', 'docx.document.restoreStatus',
+      'docx.document.setCover', 'docx.user.changes', 'docx.user.mentions', 'docx.user.watch', 'docx.v1.document.get',
       'docx.v1.document.rawContent', 'docx.v1.documentBlock.list',
     ],
   },
   'docx:document:write_only': {
     tools: [
-      'board.document.updateDiagram', 'ccm.html.publish', 'docx.document.createFilled', 'docx.document.edit',
+      'board.document.updateDiagram', 'ccm.html.publish', 'docx.document.createFilled', 'docx.document.deleteBlocks',
+      'docx.document.deleteCover', 'docx.document.edit', 'docx.document.overwrite', 'docx.document.restore',
       'docx.document.setCover', 'docx.v1.documentBlock.patch', 'docx.v1.documentBlockChildren.create',
-    ],
-    ask: [
-      'delete blocks', 'replace a whole Doc', 'remove the cover', 'restore an earlier Doc version',
     ],
   },
   'drive:document.content:read': {
@@ -150,7 +150,8 @@ module.exports = {
   },
   'drive:drive.metadata:readonly': {
     tools: [
-      'drive.v1.file.statistics', 'drive.v1.meta.batchQuery',
+      'drive.v1.file.statistics', 'drive.v1.file.versionDelete', 'drive.v1.file.versionRestore',
+      'drive.v1.meta.batchQuery',
     ],
   },
   'drive:file:download': {
@@ -162,17 +163,12 @@ module.exports = {
   'drive:file:upload': {
     tools: [
       'drive.v1.directory.upload', 'drive.v1.file.rename', 'drive.v1.file.replace', 'drive.v1.file.upload',
-    ],
-    ask: [
-      'delete a file version', 'restore a file version',
+      'drive.v1.file.versionDelete', 'drive.v1.file.versionRestore',
     ],
   },
   'im:chat:read': {
     tools: [
-      'im.v1.chat.get', 'im.v1.chat.list', 'im.v1.chat.mySettings', 'im.v2.chat.search',
-    ],
-    ask: [
-      'create an invite link for a group chat',
+      'im.v1.chat.get', 'im.v1.chat.inviteLink', 'im.v1.chat.list', 'im.v1.chat.mySettings', 'im.v2.chat.search',
     ],
   },
   'im:message.group_msg:get_as_user': {
@@ -212,19 +208,17 @@ module.exports = {
   },
   'mail:user_mailbox.message:modify': {
     tools: [
-      'mail.v1.draft.create', 'mail.v1.draft.update', 'mail.v1.label.save', 'mail.v1.message.organize',
-      'mail.v1.template.save',
-    ],
-    ask: [
-      'move mail or conversations to the trash', 'delete a draft, label or template', 'recall a sent email',
+      'mail.v1.draft.create', 'mail.v1.draft.update', 'mail.v1.item.delete', 'mail.v1.label.save',
+      'mail.v1.message.organize', 'mail.v1.message.recall', 'mail.v1.message.trash', 'mail.v1.template.save',
     ],
   },
   'mail:user_mailbox.message:readonly': {
     tools: [
       'mail.v1.attachment.links', 'mail.v1.draft.get', 'mail.v1.draft.list', 'mail.v1.draft.update',
-      'mail.v1.label.list', 'mail.v1.message.byCard', 'mail.v1.message.delivery', 'mail.v1.message.get',
-      'mail.v1.message.list', 'mail.v1.message.metadata', 'mail.v1.message.previews', 'mail.v1.message.search',
-      'mail.v1.template.list', 'mail.v1.template.save', 'mail.v1.thread.browse', 'mail.v1.thread.list',
+      'mail.v1.item.delete', 'mail.v1.label.list', 'mail.v1.message.byCard', 'mail.v1.message.delivery',
+      'mail.v1.message.get', 'mail.v1.message.list', 'mail.v1.message.metadata', 'mail.v1.message.previews',
+      'mail.v1.message.recall', 'mail.v1.message.search', 'mail.v1.message.trash', 'mail.v1.template.list',
+      'mail.v1.template.save', 'mail.v1.thread.browse', 'mail.v1.thread.list',
     ],
   },
   'mail:user_mailbox:readonly': {
@@ -272,29 +266,27 @@ module.exports = {
   },
   'sheets:spreadsheet:read': {
     tools: [
-      'sheets.v2.cells.appendLinks', 'sheets.v2.cells.find', 'sheets.v2.cells.image', 'sheets.v2.cells.inspect',
-      'sheets.v2.cells.merge', 'sheets.v2.cells.note', 'sheets.v2.cells.replace', 'sheets.v2.chart.create',
-      'sheets.v2.csv.get', 'sheets.v2.csv.write', 'sheets.v2.dimension.move', 'sheets.v2.dimension.update',
-      'sheets.v2.dropdown.set', 'sheets.v2.formula.check', 'sheets.v2.history.changes', 'sheets.v2.history.list',
-      'sheets.v2.object.list', 'sheets.v2.object.save', 'sheets.v2.range.copy', 'sheets.v2.range.fill',
-      'sheets.v2.range.sort', 'sheets.v2.sheet.appearance', 'sheets.v2.sheet.copy', 'sheets.v2.sheet.create',
-      'sheets.v2.sheet.freeze', 'sheets.v2.sheet.layout', 'sheets.v2.sheet.update', 'sheets.v2.values.batchGet',
-      'sheets.v3.sheet.query',
+      'sheets.v2.cells.appendLinks', 'sheets.v2.cells.clear', 'sheets.v2.cells.find', 'sheets.v2.cells.image',
+      'sheets.v2.cells.inspect', 'sheets.v2.cells.merge', 'sheets.v2.cells.note', 'sheets.v2.cells.replace',
+      'sheets.v2.chart.create', 'sheets.v2.csv.get', 'sheets.v2.csv.write', 'sheets.v2.dimension.delete',
+      'sheets.v2.dimension.move', 'sheets.v2.dimension.update', 'sheets.v2.dropdown.delete', 'sheets.v2.dropdown.set',
+      'sheets.v2.formula.check', 'sheets.v2.history.changes', 'sheets.v2.history.list', 'sheets.v2.history.restore',
+      'sheets.v2.history.restoreStatus', 'sheets.v2.object.delete', 'sheets.v2.object.list', 'sheets.v2.object.save',
+      'sheets.v2.range.copy', 'sheets.v2.range.fill', 'sheets.v2.range.sort', 'sheets.v2.sheet.appearance',
+      'sheets.v2.sheet.copy', 'sheets.v2.sheet.create', 'sheets.v2.sheet.delete', 'sheets.v2.sheet.freeze',
+      'sheets.v2.sheet.layout', 'sheets.v2.sheet.update', 'sheets.v2.values.batchGet', 'sheets.v3.sheet.query',
     ],
   },
   'sheets:spreadsheet:write_only': {
     tools: [
-      'sheets.v2.cells.appendLinks', 'sheets.v2.cells.image', 'sheets.v2.cells.merge', 'sheets.v2.cells.note',
-      'sheets.v2.cells.replace', 'sheets.v2.chart.create', 'sheets.v2.csv.write', 'sheets.v2.dimension.insert',
-      'sheets.v2.dimension.move', 'sheets.v2.dimension.update', 'sheets.v2.dropdown.set', 'sheets.v2.object.save',
-      'sheets.v2.range.copy', 'sheets.v2.range.fill', 'sheets.v2.range.sort', 'sheets.v2.sheet.appearance',
-      'sheets.v2.sheet.copy', 'sheets.v2.sheet.create', 'sheets.v2.sheet.freeze', 'sheets.v2.sheet.update',
+      'sheets.v2.cells.appendLinks', 'sheets.v2.cells.clear', 'sheets.v2.cells.image', 'sheets.v2.cells.merge',
+      'sheets.v2.cells.note', 'sheets.v2.cells.replace', 'sheets.v2.chart.create', 'sheets.v2.csv.write',
+      'sheets.v2.dimension.delete', 'sheets.v2.dimension.insert', 'sheets.v2.dimension.move',
+      'sheets.v2.dimension.update', 'sheets.v2.dropdown.delete', 'sheets.v2.dropdown.set',
+      'sheets.v2.history.restore', 'sheets.v2.object.delete', 'sheets.v2.object.save', 'sheets.v2.range.copy',
+      'sheets.v2.range.fill', 'sheets.v2.range.sort', 'sheets.v2.sheet.appearance', 'sheets.v2.sheet.copy',
+      'sheets.v2.sheet.create', 'sheets.v2.sheet.delete', 'sheets.v2.sheet.freeze', 'sheets.v2.sheet.update',
       'sheets.v2.styles.batchUpdate', 'sheets.v2.values.batchUpdate',
-    ],
-    ask: [
-      'delete a tab', 'delete rows or columns', 'clear cells or formatting', 'remove a dropdown',
-      'delete a chart, filter, filter view, pivot table, conditional format, sparkline or floating image',
-      'restore an earlier workbook version',
     ],
   },
   'space:document:retrieve': {
@@ -319,15 +311,12 @@ module.exports = {
   },
   'wiki:node:create': {
     tools: [
-      'wiki.v2.spaceNode.create',
-    ],
-    ask: [
-      'delete a Wiki page',
+      'wiki.v2.spaceNode.create', 'wiki.v2.spaceNode.delete', 'wiki.v2.spaceNode.deleteStatus',
     ],
   },
   'wiki:node:read': {
     tools: [
-      'wiki.v2.space.getNode',
+      'wiki.v2.space.getNode', 'wiki.v2.spaceNode.delete', 'wiki.v2.spaceNode.deleteStatus',
     ],
   },
   'wiki:node:retrieve': {

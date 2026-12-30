@@ -22,7 +22,7 @@ The connector adds three tools without changing the existing permission profiles
 
 ## Full set of tools per permission
 
-From 1.1.4 each permission comes with every tool it allows, so granting it once is enough. [permissions/coverage.cjs](https://github.com/spacingouty09/Lark-noCLI-assistant/blob/main/permissions/coverage.cjs) lists the tools behind each user permission, and a test fails when a permission is added without them. The list also names what the connector leaves out on purpose, because it deletes, sends or invites people, or rolls something back. Those need a separate decision.
+From 1.1.4 each permission comes with every tool it allows, so granting it once is enough. [permissions/coverage.cjs](https://github.com/spacingouty09/Lark-noCLI-assistant/blob/main/permissions/coverage.cjs) lists the tools behind each user permission, and a test fails when a permission is added without them. Tools that delete, recall, invite or roll back also [ask you to type a word](#typed-confirmation).
 
 The tools below use permissions already in the bundled and 1.1.1 or 1.1.2 profiles. Their requests follow Lark's own CLI, version 1.0.102, and have been tested with simulated responses only. Writers need `confirm: true`. Except for `sheets_v2_csv_write`, `docx_document_edit` and `mail_v1_message_organize`, they do not check for changes other people made since you last read the content.
 
@@ -43,11 +43,29 @@ The tools below use permissions already in the bundled and 1.1.1 or 1.1.2 profil
 - Updating a filter, filter view or conditional format replaces its whole set of rules. List it first and send every rule you want to keep.
 - `sheets_v2_range_copy` replaces what is at the destination. `sheets_v2_csv_write` stops if a target cell has content unless `overwrite` is true.
 - `docx_document_edit` needs the current `revision_id` to replace a block. Block IDs change after an edit, so read the Doc again before the next one.
-- `mail_v1_message_organize` labels, flags, archives, moves and marks mail as read or unread. It refuses the trash.
+- `mail_v1_message_organize` labels, flags, archives, moves and marks mail as read or unread. For the trash use `mail_v1_message_trash`.
+
+### Typed confirmation
+
+These tools delete, recall, invite or roll back. Each one opens a window that names what will change, and does nothing until you type `confirmed` there. The AI model cannot supply the word as tool input.
+
+| Area | Tools |
+| --- | --- |
+| Sheets | `sheets_v2_sheet_delete`, `sheets_v2_dimension_delete`, `sheets_v2_cells_clear`, `sheets_v2_dropdown_delete`, `sheets_v2_object_delete`, `sheets_v2_history_restore` |
+| Docs | `docx_document_deleteBlocks`, `docx_document_overwrite`, `docx_document_deleteCover`, `docx_document_restore` |
+| Drive and Wiki | `drive_v1_file_versionDelete`, `drive_v1_file_versionRestore`, `wiki_v2_spaceNode_delete` |
+| Mail | `mail_v1_message_trash`, `mail_v1_item_delete` (drafts, labels and templates), `mail_v1_message_recall` |
+| Chat | `im_v1_chat_inviteLink` |
+
+- On a Mac the connector opens its own window on that computer, so you must be at the Mac. On other systems it uses the form of your AI app (MCP elicitation). If the app has none, the tool stops and changes nothing.
+- The window closes after 40 seconds. Closing it, cancelling or typing anything else changes nothing.
+- This protects against a model acting without you. It does not protect against another program that can control your keyboard or screen.
+- Restoring a version also undoes later edits by other people. `sheets_v2_history_restoreStatus`, `docx_document_restoreStatus` and `wiki_v2_spaceNode_deleteStatus` report progress.
+- Read-only mode hides all of them.
 
 ### Showing fewer tools
 
-The 1.1.2 profile now enables 158 tools. Claude finds tools by search when a connector has many, so they need no setup. For a client that loads every tool at once, set `LARK_TOOL_GROUPS` to the areas you use, for example `docs,sheets,mail`. The groups are `docs`, `drive`, `wiki`, `base`, `boards`, `chat`, `mail`, `sheets`, `tasks` and `mindnotes`. Leave it unset for everything. It changes only which tools are shown, not the granted permissions.
+The 1.1.2 profile now enables 178 tools. Claude finds tools by search when a connector has many, so they need no setup. For a client that loads every tool at once, set `LARK_TOOL_GROUPS` to the areas you use, for example `docs,sheets,mail`. The groups are `docs`, `drive`, `wiki`, `base`, `boards`, `chat`, `mail`, `sheets`, `tasks` and `mindnotes`. Leave it unset for everything. It changes only which tools are shown, not the granted permissions.
 
 ## Mail drafts
 
@@ -62,13 +80,13 @@ The optional [1.1.2 profile](../permissions/1.1.2-user.json) extends 1.1.1 with 
 
 The [1.1.3 user profile](../permissions/1.1.3-user.json) adds [one permission](../permissions/1.1.3-additions.json) to 1.1.2. When a user profile includes `mail:user_mailbox:readonly`, the connector looks up the signed-in user's primary address for the From header before saving a new draft. This scope is separate from reading addresses on messages. The connector rejects an invalid lookup result and never accepts a caller-supplied sender. The bundled 1.1.2 profile omits this lookup. In a live test, Lark rejected a recipient-free draft without a sender with error 1236002. The same draft succeeded with the verified From address.
 
-Only use `confirm: true` after the owner requests saving the specific draft. It is an MCP input, not an interactive prompt. Read-only mode hides both writers. Lark's [create draft API](https://open.larksuite.com/document/uAjLw4CM/ukTMukTMukTM/reference/mail-v1/user_mailbox-draft/create.md) uses a permission that can also change other mail. The connector uses it for drafts, labels, folders, read state and templates. It rejects the send scope. No sending, scheduling, deletion, trash, arbitrary MIME or attachment upload is exposed.
+Only use `confirm: true` after the owner requests saving the specific draft. It is an MCP input, not an interactive prompt. Read-only mode hides both writers. Lark's [create draft API](https://open.larksuite.com/document/uAjLw4CM/ukTMukTMukTM/reference/mail-v1/user_mailbox-draft/create.md) uses a permission that can also change other mail. The connector uses it for drafts, labels, folders, read state and templates. It rejects the send scope. Deletion, trash and recall need a [typed confirmation](#typed-confirmation). No sending, scheduling, arbitrary MIME or attachment upload is exposed.
 
 Review the subject, body and addresses in Drafts. Lark sometimes adds an HTML copy of a plain-text draft. The connector accepts that copy only when it exactly matches the expected plain-text rendering. Edit rich HTML, calendar invitations and drafts with attachments directly in Lark. Revision checks are best effort because Lark replaces the draft after the check. Do not edit concurrently. If a save times out, check Drafts before retrying to avoid duplicates.
 
 ## Optional 1.1.1 tools
 
-The standard profile exposes 94 tools. The extended profile exposes 151. All new tools use user OAuth. Read-only mode hides the writers. Each writer requires `confirm: true` after the user authorizes that change. This input confirms intent to the connector, it does not display a separate consent dialog.
+The standard profile exposes 104 tools. The extended profile exposes 168. All new tools use user OAuth. Read-only mode hides the writers. Each writer requires `confirm: true` after the user authorizes that change, or a [typed confirmation](#typed-confirmation). The `confirm` input confirms intent to the connector, it does not display a separate consent dialog.
 
 | Tools | Required user permission | How to use |
 | --- | --- | --- |

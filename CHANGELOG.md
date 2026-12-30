@@ -5,15 +5,16 @@ This file tracks changes to the connector and its bundled Lark permissions. For 
 ## 1.1.4 (local preview)
 
 - Added `sheets_v2_sheet_create`, which adds an empty tab to an existing spreadsheet. It goes last unless you give a position, rejects a name already in use and returns the new sheet ID.
-- Added `sheets_v2_sheet_update`, which renames, moves, hides or shows an existing tab, and `sheets_v2_sheet_copy`, which duplicates a tab in the same spreadsheet. Neither can delete a tab.
+- Added `sheets_v2_sheet_update`, which renames, moves, hides or shows an existing tab, and `sheets_v2_sheet_copy`, which duplicates a tab in the same spreadsheet. Neither deletes a tab.
 - Added `sheets_v2_dropdown_set`, which puts a single or multiple choice dropdown on a range without changing cell values. `sheets_v2_values_batchUpdate` now also writes several dropdown options into one cell with `{"type":"multipleValue","values":["A","B"]}`.
 - The tab and dropdown tools use the existing `sheets:spreadsheet:read` and `sheets:spreadsheet:write_only` permissions, so no new approval is expected. This is confirmed against Lark for the dropdown tools, not yet for the tab tools.
-- Added the 57 other tools that the existing permissions allow, so no permission is left partly used. They cover Sheets layout, objects and history, partial Doc reading and editing, Drive versions and renaming, chat lookups, Mail search and organizing, and Task search and subtasks. See the [full list](docs/tools.md#full-set-of-tools-per-permission). Tested with simulated responses only.
+- Added 57 other tools that the existing permissions allow, so no permission is left partly used. They cover Sheets layout, objects and history, partial Doc reading and editing, Drive versions and renaming, chat lookups, Mail search and organizing, and Task search and subtasks. See the [full list](docs/tools.md#full-set-of-tools-per-permission). Tested with simulated responses only.
 - `sheets_v2_styles_batchUpdate` now sets font, number format, alignment, wrapping and borders. `sheets_v2_cells_inspect` can include conditional formatting colors. `board_v1_whiteboardNode_createDiagram` accepts SVG.
-- **Mail behavior change:** with the Modify email permission the connector can now also label, archive, move and mark mail, and save labels and templates. It still cannot send, trash or delete.
-- Added a list of every permission with all of its tools, and a test that fails when a new permission arrives without them. Tools that delete, send, invite or roll back stay out until the owner decides.
+- **Mail behavior change:** with the Modify email permission the connector can now also label, archive, move and mark mail, and save labels and templates. It still cannot send.
+- Added 17 tools that delete, trash, recall, invite or restore an earlier version in Sheets, Docs, Drive, Wiki, Mail and chat, and three that check progress. Each of the 17 opens a window that names the target and does nothing until you type `confirmed`. The model cannot supply the word. See [typed confirmation](docs/tools.md#typed-confirmation). The Mac window has not been tried on a real Mac yet.
+- Added a list of every permission with all of its tools, and a test that fails when a new permission arrives without them.
 - Added the optional `LARK_TOOL_GROUPS` setting to show only some areas, such as `docs,sheets`.
-- The default profile now enables 94 tools, 1.1.1 enables 151, and 1.1.2 or 1.1.3 enables 158. No new permission is requested.
+- The default profile now enables 104 tools, 1.1.1 enables 168, and 1.1.2 or 1.1.3 enables 178. No new permission is requested.
 
 ## 1.1.3
 

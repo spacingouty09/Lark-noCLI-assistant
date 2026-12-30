@@ -17,10 +17,9 @@ test('every permission in a bundled profile lists all of its tools', () => {
   const all = register(scopes);
   for (const scope of scopes) {
     const without = new Set(register(scopes.filter(s => s !== scope)));
-    const { tools, ask = [], note } = coverage[scope];
+    const { tools, note } = coverage[scope];
     assert.deepEqual([...tools].sort(), all.filter(t => !without.has(t)).sort(), scope);
     assert.ok(tools.length || note, scope + ' has no tools. Explain why.');
-    assert.ok(ask.every(a => typeof a === 'string' && a));
   }
   assert.equal(new Set(all).size, all.length);
 });
