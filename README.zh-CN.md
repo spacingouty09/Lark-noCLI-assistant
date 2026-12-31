@@ -23,6 +23,10 @@
 
 [配置 Codex 机器人](docs/bot.md#中文速览)后，可以私聊机器人，或在群聊、文档评论中 @ 它。所有结果只发回本人私聊。此功能使用独立的本机后台服务和应用事件，机器人需加入相应群聊才能接收群内提及。群聊和评论仅开放基础只读工具。私聊可按授权读取邮件、表格、任务和思维笔记，并确认任务修改。机器人请从固定目录中的[源码](#从源码安装)运行。
 
+### 1.1.5 更新
+
+[新建、重命名、移动、隐藏、显示和复制工作表](docs/tools.md#optional-111-tools)的工具现已可用，并已在 Lark 上实测。1.1.4 中这些操作会被 Lark 拒绝。无需申请新权限。
+
 ### 1.1.4 新增功能
 
 除发送邮件外，每项权限现在都提供[其允许的全部工具](docs/tools.md#full-set-of-tools-per-permission)，涵盖电子表格、文档、云盘、知识库、画板、群聊、邮箱和任务，无需申请新权限。删除、撤回、邀请或恢复旧版本的工具会打开单独的窗口，只有你[输入 `confirmed`](docs/tools.md#typed-confirmation) 后才会执行。多数新工具仅通过模拟响应测试，请先使用临时文件试用。
@@ -155,7 +159,7 @@ npx lark-nocli-assistant setup
 ```toml
 [mcp_servers.lark-nocli]
 command = "npx"
-args = ["-y", "lark-nocli-assistant@1.1.4", "mcp"]
+args = ["-y", "lark-nocli-assistant@1.1.5", "mcp"]
 
 [mcp_servers.lark-nocli.env]
 LARK_APP_ID = "cli_YOURAPPID"
@@ -171,7 +175,7 @@ LARK_SCOPE_FILE = "/absolute/path/to/lark-scopes.json"
   "mcpServers": {
     "lark-nocli": {
       "command": "npx",
-      "args": ["-y", "lark-nocli-assistant@1.1.4", "mcp"],
+      "args": ["-y", "lark-nocli-assistant@1.1.5", "mcp"],
       "env": {
         "LARK_APP_ID": "cli_YOURAPPID",
         "LARK_SCOPE_FILE": "/absolute/path/to/lark-scopes.json"
@@ -188,7 +192,7 @@ LARK_SCOPE_FILE = "/absolute/path/to/lark-scopes.json"
 ```sh
 claude mcp add lark-nocli --transport stdio --scope user \
   --env LARK_APP_ID=cli_YOURAPPID --env LARK_SCOPE_FILE="$LARK_SCOPE_FILE" \
-  -- npx -y lark-nocli-assistant@1.1.4 mcp
+  -- npx -y lark-nocli-assistant@1.1.5 mcp
 ```
 
 重启客户端后，可以用下面的请求测试连接。请把《项目计划》换成你有权访问的文档标题。

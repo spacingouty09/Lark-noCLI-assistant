@@ -25,6 +25,10 @@ Your workspace controls which permissions the app can request. You authorize the
 
 [Set up the Codex bot](docs/bot.md) to answer your DMs and return your group or document @mentions **privately**. The bot uses a separate background service and app events. It must join a group to receive mentions there. The bot keeps group and comment tools read-only. Private DMs can also use authorized Mail, Sheets, Tasks and MindNote readers and confirm a proposed task edit. Run the bot from a permanent [source checkout](#install-from-source).
 
+## New in 1.1.5
+
+The tools that [create, rename, move, hide, show and copy a Sheets tab](docs/tools.md#optional-111-tools) now work on Lark. In 1.1.4 Lark refused them. No new permission is needed.
+
 ## New in 1.1.4
 
 Each permission now comes with [every tool it allows](docs/tools.md#full-set-of-tools-per-permission), except sending email. This adds tools for Sheets, Docs, Drive, Wiki, boards, chat, Mail and Tasks, without any new permission. Tools that delete, recall, invite or restore an earlier version do nothing until you [type `confirmed`](docs/tools.md#typed-confirmation) in a separate window. Most of the new tools have been tested with simulated Lark responses only, so try them on disposable files first.
@@ -145,7 +149,7 @@ Add an entry to `~/.codex/config.toml`.
 ```toml
 [mcp_servers.lark-nocli]
 command = "npx"
-args = ["-y", "lark-nocli-assistant@1.1.4", "mcp"]
+args = ["-y", "lark-nocli-assistant@1.1.5", "mcp"]
 
 [mcp_servers.lark-nocli.env]
 LARK_APP_ID = "cli_YOURAPPID"
@@ -161,7 +165,7 @@ Merge this entry into `~/Library/Application Support/Claude/claude_desktop_confi
   "mcpServers": {
     "lark-nocli": {
       "command": "npx",
-      "args": ["-y", "lark-nocli-assistant@1.1.4", "mcp"],
+      "args": ["-y", "lark-nocli-assistant@1.1.5", "mcp"],
       "env": {
         "LARK_APP_ID": "cli_YOURAPPID",
         "LARK_SCOPE_FILE": "/absolute/path/to/lark-scopes.json"
@@ -178,7 +182,7 @@ Run this with your scope file set. Omit the second `--env` argument for the bund
 ```sh
 claude mcp add lark-nocli --transport stdio --scope user \
   --env LARK_APP_ID=cli_YOURAPPID --env LARK_SCOPE_FILE="$LARK_SCOPE_FILE" \
-  -- npx -y lark-nocli-assistant@1.1.4 mcp
+  -- npx -y lark-nocli-assistant@1.1.5 mcp
 ```
 
 Restart the client. Try **“Search Lark Docs and Wiki for a document titled ‘Project Plan’ and show only the matching titles and links.”** Use a title you know you can access.
