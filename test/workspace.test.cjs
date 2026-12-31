@@ -28,10 +28,10 @@ function fixture(name, ...responses) {
 const confirm = true;
 const client_token = '875aad72-8c8d-4723-9d15-19ed0d5895b0';
 const book = {spreadsheet_token:'sheet_1'};
-test('11 additions map to 25 user tools. No default, read-only or bot write expansion',()=>{
+test('11 additions map to 26 user tools. No default, read-only or bot write expansion',()=>{
   assert.equal(added.length,11);
-  assert.equal(all.length,25);
-  assert.equal(registerAppTools({readOnly:false},profile).length,96);
+  assert.equal(all.length,26);
+  assert.equal(registerAppTools({readOnly:false},profile).length,97);
   assert.equal(registerAppTools({readOnly:false},require('../lark_user_scopes.json').scopes.user).length,71);
   for(const s of added) assert.ok(tools(added.filter(scope=>scope!==s)).length < all.length,s);
   const safe=tools(added,true).map(t=>t.name);
@@ -236,4 +236,42 @@ test('inspect formatting, revision mismatch, column inheritance and partial-writ
   const r=await edits.run({...book,confirm,updates:['A1','B1','C1'].map(v=>({range:'s!'+v,values:[[1]]}))});
   assert.match(r.data.msg,/Completed ranges: s!A1.*Unverified: s!B1/);
   assert.equal(edits.calls.length,2);
+});
+test('dropdowns keep values, verify the rule and report values outside the list',async()=>{
+  const name='sheets.v2.dropdown.set';
+  const args={...book,range:'tab!B2:B3',options:['A','B'],multiple:true,confirm};
+  const rule={type:'list',items:['A','B'],support_multiple_values:true};
+  const cells=(...rules)=>({output:JSON.stringify({ranges:[{cells:rules.map(r=>[{data_validation:r}])}]})});
+  const values=(...v)=>({valueRange:{values:v.map(x=>[x])}});
+  const multi={type:'multipleValue',values:['A']};
+  const t=fixture(name,values('A','old'),{output:'{}'},values(multi,'old'),cells(rule,rule));
+  const r=await t.run(args);
+  assert.ok(!r.error,r.data.msg);
+  assert.deepEqual(r.data,{range:'tab!B2:B3',options:['A','B'],multiple:true,cells:2,cells_checked:2,
+    values_unchanged:true,values_not_in_options:['old']});
+  const sent=JSON.parse(t.calls[1].data.input);
+  assert.equal(t.calls[1].data.tool_name,'set_cell_range');
+  assert.deepEqual(sent.cells,[[{data_validation:rule}],[{data_validation:rule}]]);
+  for (const bad of [{options:['A,B']},{options:['A','A']},{options:[]},{colors:['#FFFFFF','#FFFFFF','#FFFFFF']},
+    {range:'tab!A1:CV51'},{confirm:false}]) {
+    const x=fixture(name);
+    assert.ok((await x.run({...args,...bad})).error,JSON.stringify(bad));
+    assert.equal(x.calls.length,0);
+  }
+  const single=fixture(name,values('A','B'),{output:'{}'},values('A','B'),cells(rule,{...rule,support_multiple_values:false}));
+  assert.match((await single.run(args)).data.msg,/could not be verified/);
+  const moved=fixture(name,values('A','B'),{output:'{}'},values('A',null),cells(rule,rule));
+  assert.match((await moved.run(args)).data.msg,/values differ/);
+});
+test('several dropdown options go into one cell as separate values',async()=>{
+  const name='sheets.v2.values.batchUpdate';
+  const update=values=>({...book,confirm,updates:[{range:'tab!B2',values:[[{type:'multipleValue',values}]]}]});
+  const t=fixture(name,{output:'{}'});
+  assert.ok(!(await t.run(update(['A','B']))).error);
+  assert.deepEqual(JSON.parse(t.calls[0].data.input).cells,[[{multiple_values:[{value:'A'},{value:'B'}]}]]);
+  for (const bad of [['A,B'],['A','A'],[]]) {
+    const x=fixture(name);
+    assert.ok((await x.run(update(bad))).error);
+    assert.equal(x.calls.length,0);
+  }
 });

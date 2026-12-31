@@ -39,7 +39,7 @@ Review the subject, body and addresses in Drafts. Lark sometimes adds an HTML co
 
 ## Optional 1.1.1 tools
 
-The standard profile exposes 71 tools. The extended profile exposes 96. All new tools use user OAuth. Read-only mode hides the twelve new writers. Each writer requires `confirm: true` after the user authorizes that change. This input confirms intent to the connector, it does not display a separate consent dialog.
+The standard profile exposes 71 tools. The extended profile exposes 97. All new tools use user OAuth. Read-only mode hides the thirteen new writers. Each writer requires `confirm: true` after the user authorizes that change. This input confirms intent to the connector, it does not display a separate consent dialog.
 
 | Tools | Required user permission | How to use |
 | --- | --- | --- |
@@ -51,6 +51,7 @@ The standard profile exposes 71 tools. The extended profile exposes 96. All new 
 | `sheets_v2_sheet_create` | `sheets:spreadsheet:read` and `sheets:spreadsheet:write_only` | Add one empty tab with `title`, last by default or at a one-based `position`. A name already in use is rejected, so a retry cannot add a second copy. Returns the new `sheet_id`. |
 | `sheets_v2_sheet_update` | `sheets:spreadsheet:read` and `sheets:spreadsheet:write_only` | Rename (`title`), move (one-based `position`), hide or show (`hidden`) one tab by `sheet_id`. Only supplied fields change. The result is read back, and a mismatch is reported. |
 | `sheets_v2_sheet_copy` | `sheets:spreadsheet:read` and `sheets:spreadsheet:write_only` | Duplicate a tab by `sheet_id` within the same spreadsheet under an unused `title`. Returns the new `sheet_id` and position. Move it with `sheets_v2_sheet_update`. |
+| `sheets_v2_dropdown_set` | `sheets:spreadsheet:read` and `sheets:spreadsheet:write_only` | Put a dropdown with the given `options` on one `range` of up to 5000 cells, replacing any dropdown there. `multiple: true` allows several options per cell. Optional `colors` follow the option order. Only the rule is written. Values are compared before and after, and `values_not_in_options` lists existing values the dropdown does not offer. Options cannot contain commas. |
 | `sheets_v2_values_batchUpdate`, `sheets_v2_styles_batchUpdate`, `sheets_v2_dimension_insert` | `sheets:spreadsheet:write_only` | Write exact rectangles, apply selected style fields or insert rows/columns at a one-based position. Supply expected native values for a preflight check with read access. Changes across ranges are sequential, not atomic. Re-read before retrying. |
 | `task_v2_task_list`, `task_v2_task_get` | `task:task:read` | List assigned tasks or read a task GUID. |
 | `task_v2_task_create`, `task_v2_task_patch` | `task:task:writeonly` | Create a self-assigned task with a UUID client_token. Patch only named fields such as summary, description, due or completed_at. With read access use expected_updated_at to detect changes. A description replaces the field. |
@@ -61,6 +62,12 @@ Example for a link update after reviewing the existing value
 
 ```json
 {"spreadsheet_token":"example","updates":[{"range":"tab123!B2","expected":[["Old"]],"values":[[{"type":"url","text":"Reference","link":"https://example.org"}]]}],"confirm":true}
+```
+
+Example for two options in one cell. Set the dropdown first with `sheets_v2_dropdown_set` and `multiple: true`. Text joined with commas counts as one invalid option.
+
+```json
+{"spreadsheet_token":"example","updates":[{"range":"tab123!C2","values":[[{"type":"multipleValue","values":["Checked","Needs photo"]}]]}],"confirm":true}
 ```
 
 ## Document search
