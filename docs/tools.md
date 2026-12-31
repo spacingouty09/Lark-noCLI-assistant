@@ -39,7 +39,7 @@ Review the subject, body and addresses in Drafts. Lark sometimes adds an HTML co
 
 ## Optional 1.1.1 tools
 
-The standard profile exposes 71 tools. The extended profile exposes 93. All new tools use user OAuth. Read-only mode hides the nine new writers. Each writer requires `confirm: true` after the user authorizes that change. This input confirms intent to the connector, it does not display a separate consent dialog.
+The standard profile exposes 71 tools. The extended profile exposes 96. All new tools use user OAuth. Read-only mode hides the twelve new writers. Each writer requires `confirm: true` after the user authorizes that change. This input confirms intent to the connector, it does not display a separate consent dialog.
 
 | Tools | Required user permission | How to use |
 | --- | --- | --- |
@@ -48,6 +48,9 @@ The standard profile exposes 71 tools. The extended profile exposes 93. All new 
 | `sheets_v3_spreadsheet_create` | `sheets:spreadsheet:create` | Create with title and optional folder_token. |
 | `sheets_v3_spreadsheet_get`, `sheets_v3_spreadsheet_patch` | `sheets:spreadsheet.meta:read` and `sheets:spreadsheet.meta:write_only`, respectively | Get metadata or update the workbook title. |
 | `sheets_v3_sheet_query`, `sheets_v2_values_batchGet`, `sheets_v2_cells_inspect` | `sheets:spreadsheet:read` | Get tab IDs, read ranges using single-range requests, or inspect formatting and formulas. Shrink ranges if has_more is true. |
+| `sheets_v2_sheet_create` | `sheets:spreadsheet:read` and `sheets:spreadsheet:write_only` | Add one empty tab with `title`, last by default or at a one-based `position`. A name already in use is rejected, so a retry cannot add a second copy. Returns the new `sheet_id`. |
+| `sheets_v2_sheet_update` | `sheets:spreadsheet:read` and `sheets:spreadsheet:write_only` | Rename (`title`), move (one-based `position`), hide or show (`hidden`) one tab by `sheet_id`. Only supplied fields change. The result is read back, and a mismatch is reported. |
+| `sheets_v2_sheet_copy` | `sheets:spreadsheet:read` and `sheets:spreadsheet:write_only` | Duplicate a tab by `sheet_id` within the same spreadsheet under an unused `title`. Returns the new `sheet_id` and position. Move it with `sheets_v2_sheet_update`. |
 | `sheets_v2_values_batchUpdate`, `sheets_v2_styles_batchUpdate`, `sheets_v2_dimension_insert` | `sheets:spreadsheet:write_only` | Write exact rectangles, apply selected style fields or insert rows/columns at a one-based position. Supply expected native values for a preflight check with read access. Changes across ranges are sequential, not atomic. Re-read before retrying. |
 | `task_v2_task_list`, `task_v2_task_get` | `task:task:read` | List assigned tasks or read a task GUID. |
 | `task_v2_task_create`, `task_v2_task_patch` | `task:task:writeonly` | Create a self-assigned task with a UUID client_token. Patch only named fields such as summary, description, due or completed_at. With read access use expected_updated_at to detect changes. A description replaces the field. |

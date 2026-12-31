@@ -1,6 +1,6 @@
 {
   "name": "lark-nocli-assistant",
-  "version": "1.1.3",
+  "version": "1.1.4",
   "description": "Local MCP server for Lark Docs, Wiki, Drive, chat, Mail, Sheets, Tasks and MindNote using user OAuth in Codex and Claude.",
   "engines": {
     "node": ">=20"

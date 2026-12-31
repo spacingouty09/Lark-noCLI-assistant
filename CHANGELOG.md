@@ -2,6 +2,12 @@
 
 This file tracks changes to the connector and its bundled Lark permissions. For a new installation, follow the [README](README.md#permission-workflow). Before upgrading, compare the changes below with your approved scope file.
 
+## 1.1.4 (local preview)
+
+- Added `sheets_v2_sheet_create`, which adds an empty tab to an existing spreadsheet. It goes last unless you give a position, rejects a name already in use and returns the new sheet ID.
+- Added `sheets_v2_sheet_update`, which renames, moves, hides or shows an existing tab, and `sheets_v2_sheet_copy`, which duplicates a tab in the same spreadsheet. Neither can delete a tab.
+- The three tab tools use the existing `sheets:spreadsheet:read` and `sheets:spreadsheet:write_only` permissions, so no new approval is expected. This has not been confirmed against Lark yet. The 1.1.1 profile now enables 96 tools, and 1.1.2 or 1.1.3 enables 100.
+
 ## 1.1.3
 
 This is the first npm release since 1.0.5. It also includes everything listed under 1.1.0, 1.1.1 and 1.1.2 below.
