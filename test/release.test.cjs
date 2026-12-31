@@ -37,7 +37,7 @@ test('profile and read-only gating for all new tools', () => {
     assert.ok(all.some(t => t.name === name), name);
     assert.ok(!reads.includes(name), name);
   }
-  assert.ok(all.every(t => t.accessTokens.join() === 'user' && !/delete|transferOwner|permissionMember.update/.test(t.name)));
+  assert.ok(all.every(t => t.accessTokens.join() === 'user' && !/transferOwner|permissionMember.update/.test(t.name)));
   assert.deepEqual(tools(false, ['search:docs:read']).map(t => t.name).sort(), ['docx.builtin.search', 'search.v2.docWiki.search']);
 });
 

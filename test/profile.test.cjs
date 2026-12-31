@@ -61,7 +61,7 @@ test('console export can be checked before login and never enables tenant tools'
 test('custom profiles expose only the selected baseline and new capabilities', () => {
   const { registerAppTools } = require('../lark-app.cjs');
   const list = (scopes, readOnly = false) => registerAppTools({ readOnly }, scopes);
-  assert.deepEqual(list(['drive:file:upload']), ['drive.v1.file.upload']);
+  assert.deepEqual(list(['drive:file:upload']), ['drive.v1.file.upload', 'drive.v1.file.rename', 'drive.v1.file.replace']);
   assert.deepEqual(list(['drive:file:upload'], true), []);
   assert.deepEqual(list(['docs:permission.member:auth']), ['drive.v1.permissionMember.auth']);
   assert.deepEqual(list(['wiki:node:read']), ['wiki.v2.space.getNode']);

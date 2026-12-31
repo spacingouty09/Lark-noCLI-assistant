@@ -28,19 +28,24 @@ function fixture(name, ...responses) {
 const confirm = true;
 const client_token = '875aad72-8c8d-4723-9d15-19ed0d5895b0';
 const book = {spreadsheet_token:'sheet_1'};
-test('11 additions map to 26 user tools. No default, read-only or bot write expansion',()=>{
+test('11 additions map to 64 user tools. No default, read-only or bot write expansion',()=>{
   assert.equal(added.length,11);
-  assert.equal(all.length,26);
-  assert.equal(registerAppTools({readOnly:false},profile).length,97);
-  assert.equal(registerAppTools({readOnly:false},require('../lark_user_scopes.json').scopes.user).length,71);
+  assert.equal(all.length,64);
+  assert.equal(registerAppTools({readOnly:false},profile).length,168);
+  assert.equal(registerAppTools({readOnly:false},require('../lark_user_scopes.json').scopes.user).length,104);
   for(const s of added) assert.ok(tools(added.filter(scope=>scope!==s)).length < all.length,s);
   const safe=tools(added,true).map(t=>t.name);
-  assert.equal(safe.length,13);
-  assert.deepEqual(privateReads.filter(t=>!reads.includes(t)).sort(),safe.sort());
+  assert.equal(safe.length,30);
+  // The bot offers a fixed, smaller set. New connector readers do not reach it by themselves.
+  assert.deepEqual(privateReads.filter(t=>!reads.includes(t) && !safe.includes(t)),[]);
+  assert.equal(privateReads.length,20);
   for(const t of all) {
     assert.deepEqual(t.accessTokens,['user']);
-    assert.doesNotMatch(t.name,/send|delete|trash/i);
-    if(!safe.includes(t.name)) assert.ok(t.schema.confirm);
+    assert.doesNotMatch(t.name,/send/i);
+    // A tool that deletes or restores asks the user to type instead. See typed-confirm.test.cjs.
+    const typed=/must type "confirmed"/.test(t.description);
+    if(/\.(delete|clear|restore|trash|recall)$/i.test(t.name)) assert.ok(typed,t.name);
+    if(!safe.includes(t.name)) assert.ok(t.schema.confirm || typed,t.name);
     z.toJSONSchema(z.object(t.schema));
   }
   assert.doesNotMatch(flags('out',true).join(' '),/dm-reads/);

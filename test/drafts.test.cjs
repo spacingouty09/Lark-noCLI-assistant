@@ -43,7 +43,7 @@ test('1.1.2 adds exactly three user permissions and four draft tools, no deliver
   assert.deepEqual(list(scopes),['create','get','list','update'].map(n=>'mail.v1.draft.'+n));
   assert.deepEqual(list(scopes,true),['mail.v1.draft.get','mail.v1.draft.list']);
   assert.deepEqual(list([modify]),['mail.v1.draft.create']);
-  assert.ok(!registerAppTools({},[...scopes,'mail:user_mailbox.message:send']).some(t=>/^mail\..*(send|delete|schedule|modify)/i.test(t)));
+  assert.ok(!registerAppTools({},[...scopes,'mail:user_mailbox.message:send']).some(t=>/^mail\..*(send|schedule|modify)/i.test(t)));
   for (const t of tools) z.toJSONSchema(z.object(t.schema));
 });
 test('create uses one authenticated POST, safe encoded headers, UTF-8 body and an optional draft link',async()=>{
@@ -165,7 +165,7 @@ test('MCP transport exposes exactly four draft tools and can only save to the ow
   await Promise.all([client.connect(left),server.connect(right)]);
   t.after(()=>client.close());
   const names=(await client.listTools()).tools.map(t=>t.name);
-  assert.equal(names.length,101);
+  assert.equal(names.length,178);
   assert.deepEqual(names.filter(n=>n.startsWith('mail_v1_draft_')).sort(),
     ['create','get','list','update'].map(n=>'mail_v1_draft_'+n));
   const result=await client.callTool({name:'mail_v1_draft_create',arguments:input});
