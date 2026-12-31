@@ -136,25 +136,32 @@ test('row insertion converts indices and coloring does not touch cell contents',
   await s.run({...book,styles:[{ranges:['tab!B1'],background:'#123ABC'}],confirm});
   assert.deepEqual(JSON.parse(s.calls[0].data.input).cells,[[{cell_styles:{background_color:'#123ABC'}}]]);
 });
+const ok={output:'{}'};
+const tabInput=call=>{
+  assert.equal(call.url,'/open-apis/sheet_ai/v2/spreadsheets/sheet_1/tools/invoke_write');
+  assert.equal(call.data.tool_name,'modify_workbook_structure');
+  const {excel_id,...input}=JSON.parse(call.data.input);
+  assert.equal(excel_id,'sheet_1');
+  return input;
+};
 test('tab creation appends by default, rejects reused names and reads the new tab back',async()=>{
   const name='sheets.v2.sheet.create';
   const first={sheet_id:'a',title:'Sheet1',index:0}, added={sheet_id:'b',title:'New',index:1};
-  const t=fixture(name,{sheets:[first]},{},{sheets:[first,added]});
+  const t=fixture(name,{sheets:[first]},ok,{sheets:[first,added]});
   const args={...book,title:'New',confirm};
   assert.ok((await t.run({...args,confirm:undefined})).error);
   assert.deepEqual((await t.run(args)).data,{sheet_id:'b',title:'New',position:2,hidden:false});
   assert.deepEqual(t.calls.map(c=>c.method),['GET','POST','GET']);
-  assert.equal(t.calls[1].url,'/open-apis/sheets/v2/spreadsheets/sheet_1/sheets_batch_update');
-  assert.deepEqual(t.calls[1].data,{requests:[{addSheet:{properties:{title:'New',index:1}}}]});
-  const front=fixture(name,{sheets:[first]},{},{sheets:[{...added,index:0},{...first,index:1}]});
+  assert.deepEqual(tabInput(t.calls[1]),{operation:'create',sheet_name:'New',target_index:1});
+  const front=fixture(name,{sheets:[first]},ok,{sheets:[{...added,index:0},{...first,index:1}]});
   assert.equal((await front.run({...args,position:1})).data.position,1);
-  assert.equal(front.calls[1].data.requests[0].addSheet.properties.index,0);
+  assert.equal(tabInput(front.calls[1]).target_index,0);
   for (const bad of [{title:'sheet1'},{position:3}]) {
     const r=fixture(name,{sheets:[first]});
     assert.ok((await r.run({...args,...bad})).error);
     assert.equal(r.calls.length,1);
   }
-  const lost=fixture(name,{sheets:[first]},{},{sheets:[first]});
+  const lost=fixture(name,{sheets:[first]},ok,{sheets:[first]});
   assert.match((await lost.run(args)).data.msg,/List tabs before retrying/);
 });
 test('tab updates send only changed fields, verify the result and leave other tabs alone',async()=>{
@@ -162,14 +169,20 @@ test('tab updates send only changed fields, verify the result and leave other ta
   const tabs=[{sheet_id:'a',title:'One',index:0},{sheet_id:'b',title:'Two',index:1}];
   const moved=[{...tabs[1],index:0},{...tabs[0],title:'First',index:1}];
   const args={...book,sheet_id:'a',confirm};
-  const t=fixture(name,{sheets:tabs},{},{sheets:moved});
+  const t=fixture(name,{sheets:tabs},ok,ok,{sheets:moved});
   assert.deepEqual((await t.run({...args,title:'First',position:2,hidden:false})).data,
     {sheet_id:'a',title:'First',position:2,hidden:false,changed:true});
-  assert.equal(t.calls[1].url,'/open-apis/sheets/v2/spreadsheets/sheet_1/sheets_batch_update');
-  assert.deepEqual(t.calls[1].data,{requests:[{updateSheet:{properties:{sheetId:'a',title:'First',index:1}}}]});
-  const hide=fixture(name,{sheets:tabs},{},{sheets:[{...tabs[0],hidden:true},tabs[1]]});
+  assert.equal(t.calls.length,4);
+  assert.deepEqual(t.calls.slice(1,3).map(tabInput),[{sheet_id:'a',operation:'rename',new_name:'First'},
+    {sheet_id:'a',operation:'move',source_index:0,target_index:1}]);
+  const half=fixture(name,{sheets:tabs},ok,{output:'{"success":false}'});
+  assert.match((await half.run({...args,title:'First',position:2})).data.msg,/Completed: rename. Unverified: move/);
+  const show=fixture(name,{sheets:[{...tabs[0],hidden:true},tabs[1]]},ok,{sheets:tabs});
+  assert.equal((await show.run({...args,hidden:false})).data.hidden,false);
+  assert.deepEqual(tabInput(show.calls[1]),{sheet_id:'a',operation:'unhide'});
+  const hide=fixture(name,{sheets:tabs},ok,{sheets:[{...tabs[0],hidden:true},tabs[1]]});
   assert.equal((await hide.run({...args,hidden:true})).data.hidden,true);
-  assert.deepEqual(hide.calls[1].data.requests[0].updateSheet.properties,{sheetId:'a',hidden:true});
+  assert.deepEqual(tabInput(hide.calls[1]),{sheet_id:'a',operation:'hide'});
   const same=fixture(name,{sheets:tabs});
   assert.equal((await same.run({...args,title:'One',position:1})).data.changed,false);
   assert.equal(same.calls.length,1);
@@ -180,16 +193,16 @@ test('tab updates send only changed fields, verify the result and leave other ta
     assert.equal(r.calls.length,1);
   }
   assert.ok((await fixture(name).run(args)).error);
-  const off=fixture(name,{sheets:tabs},{},{sheets:tabs});
+  const off=fixture(name,{sheets:tabs},ok,{sheets:tabs});
   assert.match((await off.run({...args,position:2})).data.msg,/now .*"position":1.*Review before retrying/);
 });
 test('tab copies need an existing source and an unused name',async()=>{
   const name='sheets.v2.sheet.copy';
   const tabs=[{sheet_id:'a',title:'One',index:0}];
   const args={...book,sheet_id:'a',title:'One copy',confirm};
-  const t=fixture(name,{sheets:tabs},{},{sheets:[...tabs,{sheet_id:'n',title:'One copy',index:1}]});
+  const t=fixture(name,{sheets:tabs},ok,{sheets:[...tabs,{sheet_id:'n',title:'One copy',index:1}]});
   assert.deepEqual((await t.run(args)).data,{sheet_id:'n',title:'One copy',position:2,hidden:false});
-  assert.deepEqual(t.calls[1].data,{requests:[{copySheet:{source:{sheetId:'a'},destination:{title:'One copy'}}}]});
+  assert.deepEqual(tabInput(t.calls[1]),{sheet_id:'a',operation:'duplicate',new_name:'One copy'});
   for (const bad of [{sheet_id:'c'},{title:'one'}]) {
     const r=fixture(name,{sheets:tabs});
     assert.ok((await r.run({...args,...bad})).error);
