@@ -23,6 +23,10 @@
 
 [配置 Codex 机器人](docs/bot.md#中文速览)后，可以私聊机器人，或在群聊、文档评论中 @ 它。所有结果只发回本人私聊。此功能使用独立的本机后台服务和应用事件，机器人需加入相应群聊才能接收群内提及。群聊和评论仅开放基础只读工具。私聊可按授权读取邮件、表格、任务和思维笔记，并确认任务修改。机器人请从固定目录中的[源码](#从源码安装)运行。
 
+### 1.1.4 新增功能
+
+除发送邮件外，每项权限现在都提供[其允许的全部工具](docs/tools.md#full-set-of-tools-per-permission)，涵盖电子表格、文档、云盘、知识库、画板、群聊、邮箱和任务，无需申请新权限。删除、撤回、邀请或恢复旧版本的工具会打开单独的窗口，只有你[输入 `confirmed`](docs/tools.md#typed-confirmation) 后才会执行。多数新工具仅通过模拟响应测试，请先使用临时文件试用。
+
 ### 1.1.3 新增功能
 
 [1.1.3 完整配置](permissions/1.1.3-user.json)在 1.1.2 基础上仅[新增一项用户权限](permissions/1.1.3-additions.json) `mail:user_mailbox:readonly`。保存草稿时，连接器读取当前用户的主邮箱地址并填入发件人栏。发信功能仍禁用。管理员批准后，使用完整配置重新登录。默认权限配置保持不变。
@@ -31,13 +35,13 @@
 
 ### 1.1.2 权限配置与邮件草稿
 
-[1.1.2 完整配置](permissions/1.1.2-user.json)在 1.1.4 预览版中提供 178 个工具，新增[草稿列表、读取、创建和编辑](docs/tools.md#mail-drafts)。相对 1.1.1，[新增三项用户权限](permissions/1.1.2-additions.json)用于读取邮件主题、地址字段和保存草稿。管理员批准后需重新进行个人授权。默认权限配置保持不变。
+[1.1.2 完整配置](permissions/1.1.2-user.json)提供 178 个工具，新增[草稿列表、读取、创建和编辑](docs/tools.md#mail-drafts)。相对 1.1.1，[新增三项用户权限](permissions/1.1.2-additions.json)用于读取邮件主题、地址字段和保存草稿。管理员批准后需重新进行个人授权。默认权限配置保持不变。
 
 可请 Codex 保存纯文本草稿，也可以私聊[机器人](docs/bot.md#中文速览)发送 `/draft to=lee@example.com 询问最新进度`，核对预览后再确认保存。连接器拒绝申请发信权限。请在 Lark 邮箱中检查收件人并手动发送。
 
 ### 1.1.1 可选工具
 
-[扩展授权配置](permissions/1.1.1-user.json)在 1.1.4 预览版的默认 104 项工具基础上新增 64 项工具，支持读取邮件正文、读写电子表格、查看和创建思维笔记节点以及查看、创建和更新任务。[11 项增量权限](permissions/1.1.1-additions.json)用于比对。请在审批和个人授权后使用完整配置登录，或仅导出已获批的权限。详见[工具说明](docs/tools.md#optional-111-tools)。
+[扩展授权配置](permissions/1.1.1-user.json)在默认 104 项工具基础上新增 64 项工具，支持读取邮件正文、读写电子表格、查看和创建思维笔记节点以及查看、创建和更新任务。[11 项增量权限](permissions/1.1.1-additions.json)用于比对。请在审批和个人授权后使用完整配置登录，或仅导出已获批的权限。详见[工具说明](docs/tools.md#optional-111-tools)。
 
 ## 支持的功能
 
@@ -151,7 +155,7 @@ npx lark-nocli-assistant setup
 ```toml
 [mcp_servers.lark-nocli]
 command = "npx"
-args = ["-y", "lark-nocli-assistant@1.1.3", "mcp"]
+args = ["-y", "lark-nocli-assistant@1.1.4", "mcp"]
 
 [mcp_servers.lark-nocli.env]
 LARK_APP_ID = "cli_YOURAPPID"
@@ -167,7 +171,7 @@ LARK_SCOPE_FILE = "/absolute/path/to/lark-scopes.json"
   "mcpServers": {
     "lark-nocli": {
       "command": "npx",
-      "args": ["-y", "lark-nocli-assistant@1.1.3", "mcp"],
+      "args": ["-y", "lark-nocli-assistant@1.1.4", "mcp"],
       "env": {
         "LARK_APP_ID": "cli_YOURAPPID",
         "LARK_SCOPE_FILE": "/absolute/path/to/lark-scopes.json"
@@ -184,7 +188,7 @@ LARK_SCOPE_FILE = "/absolute/path/to/lark-scopes.json"
 ```sh
 claude mcp add lark-nocli --transport stdio --scope user \
   --env LARK_APP_ID=cli_YOURAPPID --env LARK_SCOPE_FILE="$LARK_SCOPE_FILE" \
-  -- npx -y lark-nocli-assistant@1.1.3 mcp
+  -- npx -y lark-nocli-assistant@1.1.4 mcp
 ```
 
 重启客户端后，可以用下面的请求测试连接。请把《项目计划》换成你有权访问的文档标题。
