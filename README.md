@@ -145,7 +145,7 @@ Add an entry to `~/.codex/config.toml`.
 ```toml
 [mcp_servers.lark-nocli]
 command = "npx"
-args = ["-y", "lark-nocli-assistant@1.1.4", "mcp"]
+args = ["-y", "lark-nocli-assistant@1.1.5", "mcp"]
 
 [mcp_servers.lark-nocli.env]
 LARK_APP_ID = "cli_YOURAPPID"
@@ -161,7 +161,7 @@ Merge this entry into `~/Library/Application Support/Claude/claude_desktop_confi
   "mcpServers": {
     "lark-nocli": {
       "command": "npx",
-      "args": ["-y", "lark-nocli-assistant@1.1.4", "mcp"],
+      "args": ["-y", "lark-nocli-assistant@1.1.5", "mcp"],
       "env": {
         "LARK_APP_ID": "cli_YOURAPPID",
         "LARK_SCOPE_FILE": "/absolute/path/to/lark-scopes.json"
@@ -178,7 +178,7 @@ Run this with your scope file set. Omit the second `--env` argument for the bund
 ```sh
 claude mcp add lark-nocli --transport stdio --scope user \
   --env LARK_APP_ID=cli_YOURAPPID --env LARK_SCOPE_FILE="$LARK_SCOPE_FILE" \
-  -- npx -y lark-nocli-assistant@1.1.4 mcp
+  -- npx -y lark-nocli-assistant@1.1.5 mcp
 ```
 
 Restart the client. Try **“Search Lark Docs and Wiki for a document titled ‘Project Plan’ and show only the matching titles and links.”** Use a title you know you can access.

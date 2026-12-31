@@ -2,6 +2,13 @@
 
 This file tracks changes to the connector and its bundled Lark permissions. For a new installation, follow the [README](README.md#permission-workflow). Before upgrading, compare the changes below with your approved scope file.
 
+## 1.1.5 (local preview)
+
+**Upgrading from 1.1.4:** change the pinned version in your client settings to `lark-nocli-assistant@1.1.5` and restart the client. No new permission or sign-in is needed.
+
+- Fixed the tools that create, rename, move, hide, show and copy a Sheets tab. In 1.1.4 Lark refused them because they used an older API that needs the broad `sheets:spreadsheet` permission. They now use the same API as Lark's own CLI, with the existing `sheets:spreadsheet:read` and `sheets:spreadsheet:write_only` permissions. This has not been confirmed against Lark yet.
+- `sheets_v2_sheet_update` makes several changes to a tab one at a time. If one fails, the error says which changes were already made.
+
 ## 1.1.4
 
 **Upgrading from 1.1.3:** change the pinned version in your client settings to `lark-nocli-assistant@1.1.4` and restart the client. No new permission or sign-in is needed.

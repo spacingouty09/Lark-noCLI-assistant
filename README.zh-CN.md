@@ -155,7 +155,7 @@ npx lark-nocli-assistant setup
 ```toml
 [mcp_servers.lark-nocli]
 command = "npx"
-args = ["-y", "lark-nocli-assistant@1.1.4", "mcp"]
+args = ["-y", "lark-nocli-assistant@1.1.5", "mcp"]
 
 [mcp_servers.lark-nocli.env]
 LARK_APP_ID = "cli_YOURAPPID"
@@ -171,7 +171,7 @@ LARK_SCOPE_FILE = "/absolute/path/to/lark-scopes.json"
   "mcpServers": {
     "lark-nocli": {
       "command": "npx",
-      "args": ["-y", "lark-nocli-assistant@1.1.4", "mcp"],
+      "args": ["-y", "lark-nocli-assistant@1.1.5", "mcp"],
       "env": {
         "LARK_APP_ID": "cli_YOURAPPID",
         "LARK_SCOPE_FILE": "/absolute/path/to/lark-scopes.json"
@@ -188,7 +188,7 @@ LARK_SCOPE_FILE = "/absolute/path/to/lark-scopes.json"
 ```sh
 claude mcp add lark-nocli --transport stdio --scope user \
   --env LARK_APP_ID=cli_YOURAPPID --env LARK_SCOPE_FILE="$LARK_SCOPE_FILE" \
-  -- npx -y lark-nocli-assistant@1.1.4 mcp
+  -- npx -y lark-nocli-assistant@1.1.5 mcp
 ```
 
 重启客户端后，可以用下面的请求测试连接。请把《项目计划》换成你有权访问的文档标题。
