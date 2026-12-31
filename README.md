@@ -25,6 +25,10 @@ Your workspace controls which permissions the app can request. You authorize the
 
 [Set up the Codex bot](docs/bot.md) to answer your DMs and return your group or document @mentions **privately**. The bot uses a separate background service and app events. It must join a group to receive mentions there. The bot keeps group and comment tools read-only. Private DMs can also use authorized Mail, Sheets, Tasks and MindNote readers and confirm a proposed task edit. Run the bot from a permanent [source checkout](#install-from-source).
 
+## New in 1.1.5
+
+The tools that [create, rename, move, hide, show and copy a Sheets tab](docs/tools.md#optional-111-tools) now work on Lark. In 1.1.4 Lark refused them. No new permission is needed.
+
 ## New in 1.1.4
 
 Each permission now comes with [every tool it allows](docs/tools.md#full-set-of-tools-per-permission), except sending email. This adds tools for Sheets, Docs, Drive, Wiki, boards, chat, Mail and Tasks, without any new permission. Tools that delete, recall, invite or restore an earlier version do nothing until you [type `confirmed`](docs/tools.md#typed-confirmation) in a separate window. Most of the new tools have been tested with simulated Lark responses only, so try them on disposable files first.
