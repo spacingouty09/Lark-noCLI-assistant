@@ -8,7 +8,7 @@ Connect **Codex, Claude Desktop, or Claude Code** to Lark through a local Model 
 
 If your company hasn’t approved Lark CLI, your administrator can review an **internal Lark app** separately. The connector calls Lark directly. It requires no Lark CLI installation or CLI access approval.
 
-**Choose permissions before review.** Start with a single capability like document search, or use the bundled profile. Preview the tools your choices enable before you submit the app.
+**Choose permissions before review.** Start with a single capability like document search, or use the bundled profile. Preview the tools your choices enable before you submit the app. You can also [tick features on a card in Lark](#choose-features-in-lark).
 
 [Permission workflow](#permission-workflow) · [Connect a client](#configure-the-clients) · [Tool guide](docs/tools.md) · [Admin guide](docs/lark-admin-setup.md) · [Troubleshooting](docs/troubleshooting.md) · [Changelog](CHANGELOG.md)
 
@@ -94,6 +94,26 @@ flowchart TD
 ```
 
 If the app is already released with the permissions you need, [sign in](#submit-and-sign-in) and [configure your client](#configure-the-clients). For an existing installation, check the [changelog](CHANGELOG.md) for permission changes before upgrading.
+
+## Choose features in Lark
+
+From 1.1.6 you can choose what your assistant may do from a card in Lark chat, without seeing permission names. It has been tested with simulated Lark responses only.
+
+```sh
+npx lark-nocli-assistant features
+```
+
+1. Open the link in the terminal and confirm it in Lark. This creates an app, or updates one you pick, so that it can send you a card. To use a specific app, set `LARK_APP_ID` first.
+2. Open the card the app sends you, tick the features you want and press **Continue**. It needs Lark 7.9 or later.
+3. Open the request in Lark, check it and confirm. If your company reviews app changes, your admin approves it next.
+4. Run the last command shown in the terminal to sign in.
+
+Keep the terminal open until step 3 is done. Run the command again to choose more features. Your last choices stay ticked. If the card cannot be delivered because the app change is waiting for approval, run it again after approval.
+
+- **Leaving a feature out does not remove it from the app.** The connector stops asking for it when you sign in, but the app keeps the permission until someone removes it in the Developer Console.
+- The App Secret goes to your OS keyring. Your choices and the scope file are saved under `~/.lark-nocli/features`.
+- Stop the [Mac bot](docs/bot.md) first if it uses the same app, because Lark sends each answer to only one of them.
+- If the link does not work, import the saved `-permissions.json` file in the Developer Console as described below.
 
 ## Choose permissions before admin review
 

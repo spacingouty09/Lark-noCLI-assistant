@@ -2,6 +2,14 @@
 
 This file tracks changes to the connector and its bundled Lark permissions. For a new installation, follow the [README](README.md#permission-workflow). Before upgrading, compare the changes below with your approved scope file.
 
+## 1.1.6 (local preview)
+
+**Upgrading from 1.1.5:** nothing changes for an app that is already set up. No new permission or sign-in is needed unless you use the new command to ask for more features.
+
+- Added `npx lark-nocli-assistant features`. The app sends you a card in Lark chat with 21 features in plain words, such as "Read Sheets" or "Draft and organize email". Tick what you want and Lark opens its own page with the matching permissions filled in. The connector also saves the matching scope file, so you no longer need to export or edit JSON. See [Choose features in Lark](https://github.com/spacingouty09/Lark-noCLI-assistant/blob/main/README.md#choose-features-in-lark).
+- The command can create the app for you, or use one you already have.
+- Tested with simulated Lark responses only. It has not been run on a live Lark account yet.
+
 ## 1.1.5
 
 **Upgrading from 1.1.4:** change the pinned version in your client settings to `lark-nocli-assistant@1.1.5` and restart the client. No new permission or sign-in is needed.

@@ -30,7 +30,7 @@ try {
     'permissions/1.1.3-additions.json', 'permissions/1.1.3-user.json', 'permissions/1.1.3-test-user.json',
     'permissions/catalog.js', 'permissions/profile.cjs',
     'docs/lark-admin-setup.md', 'docs/bot.md', 'docs/tools.md', 'docs/troubleshooting.md', 'docs/publishing.md',
-    ...['bot', 'bot-router', 'bot-mail', 'bot-drafts', 'mail', 'mail-drafts', 'sheets', 'tasks-mindnote', 'bot-codex', 'document-tools', 'drive-upload', 'drive-batch', 'sheet-links', 'sheet-layout', 'file-tools', 'chat-tools', 'mail-organize', 'guarded-tools', 'typed-confirm', 'release-tools', 'search', 'session', 'settings', 'setup', 'tool-helpers']
+    ...['bot', 'bot-router', 'bot-mail', 'bot-drafts', 'mail', 'mail-drafts', 'sheets', 'tasks-mindnote', 'bot-codex', 'document-tools', 'drive-upload', 'drive-batch', 'sheet-links', 'sheet-layout', 'file-tools', 'chat-tools', 'mail-organize', 'guarded-tools', 'typed-confirm', 'release-tools', 'features', 'feature-picker', 'search', 'session', 'settings', 'setup', 'tool-helpers']
       .map(file => 'lib/' + file + '.cjs'),
   ];
   assert.deepEqual(pack.files.map(file => file.path).sort(), expected.sort());

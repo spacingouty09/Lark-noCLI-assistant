@@ -4,6 +4,8 @@ A developer configures the app in the organization's Lark workspace. A workspace
 
 ## Configure the app
 
+To choose by feature instead of by permission, use the [card in Lark](../README.md#choose-features-in-lark). It replaces steps 1 to 4 below. Steps 5 to 7 still apply, although Lark's confirmation page may create the version for you.
+
 1. Sign in to the international [Lark Developer Console](https://open.larksuite.com/app). Create an internal custom app, or open an existing app you manage in the intended workspace. If you reuse an app, check its existing permissions and availability before changing it.
 2. Open **Credentials & Basic Info** and locate the **App ID** and **App Secret**. The person running the connector needs these for local setup. Enter the secret directly in the hidden setup prompt on the Mac. Keep it out of Git, client configuration, chat messages, and screenshots.
 3. Enable the **Bot** feature for the messaging integration if it is absent. The connector uses personal authorization to search and read supported conversations. Its chat tools operate on demand, so setup requires no event subscriptions, public webhook, or bot invitation to each group.
