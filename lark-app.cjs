@@ -181,6 +181,12 @@ async function main(mode = process.argv[2] || 'mcp', prepared) {
       },
     });
   }
+  if (mode === 'features') {
+    await require('./lib/feature-picker.cjs').features({ args: process.argv.slice(3), sdk: local('@larksuiteoapi/node-sdk'),
+      store: storeSecret, secretFor: app => local('keytar').getPassword(defaultService, app) });
+    // An abandoned Lark link can leave a poll timer behind.
+    process.exit(0);
+  }
   if (mode === 'check-scopes') {
     const file = process.argv[3] || process.env.LARK_SCOPE_FILE;
     if (!file) throw new Error('Provide the path to a Lark scope export.');

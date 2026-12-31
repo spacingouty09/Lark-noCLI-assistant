@@ -7,6 +7,7 @@
 //   3. Put functions that delete, recall, invite or roll back in lib/guarded-tools.cjs, so the user must type "confirmed".
 //      Ask the owner first about anything that sends messages or email.
 //   4. Add the permission here. test/coverage.test.cjs fails until this list matches the code.
+//   5. Add it to a plain-language feature in lib/features.cjs. test/features.test.cjs fails until then.
 // Last reviewed against @larksuite/cli 1.0.102.
 module.exports = {
   'bitable:app:readonly': {
